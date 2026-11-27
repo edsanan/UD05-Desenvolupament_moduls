@@ -1,0 +1,51 @@
+site_name: Sistemas de Gestión Empresarial (SGE)
+site_description: UD 03 - Instalación y Configuración de un ERP (Odoo 18 en Docker)
+site_author: 2º DAM
+
+theme:
+  name: material
+  language: es
+  palette:
+    # Modo Claro
+    - scheme: default
+      primary: deep purple
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Cambiar a modo oscuro
+    # Modo Oscuro
+    - scheme: slate
+      primary: deep purple
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Cambiar a modo claro
+  features:
+    - navigation.top
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - tables
+  - attr_list
+  - toc:
+      permalink: true
+
+nav:
+  - Inicio: index.md
+  - 1. Módulos OCA: 01_modulos_oca.md
+  - 2. Inventario: 02_inventario.md
+  - Prácticas de Inventario: 02_practicas_inventario.md
+  - 3. Compras: 03_compras.md
+  - Prácticas de Compras: 03_practicas_compras.md
+  - 4. Ciclo de Venta: 04_ventas_ciclo.md
+  - Práctica de Ventas: 04_practicas_ventas_ciclo.md
+  - 5. Tarifas de Venta: 05_ventas_tarifas.md
+  - Práctica de Tarifas: 05_practicas_ventas_tarifas.md
+  - 6. Gestión Avanzada de Almacén: 06_gestion_avanzada_almacen.md
+  - Práctica de Gestión Avanzada de Almacén: 06_practicas_gestion_avanzada_almacen.md

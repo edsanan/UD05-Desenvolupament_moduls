@@ -1,0 +1,14 @@
+# Directorio de compilación de MkDocs
+site/
+
+# Archivos de caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entorno e IDE
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

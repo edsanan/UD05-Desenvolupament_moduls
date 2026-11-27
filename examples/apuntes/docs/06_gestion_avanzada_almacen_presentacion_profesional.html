@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión Avanzada de Almacén | Odoo 18</title>
+  <style>
+    :root {
+      --bg-dark: #07111f;
+      --bg-mid: #0d1b2a;
+      --panel: rgba(14, 22, 35, 0.82);
+      --panel-strong: rgba(10, 17, 28, 0.95);
+      --line: rgba(148, 163, 184, 0.18);
+      --text: #e8edf7;
+      --muted: #aab8ce;
+      --primary: #6d8cff;
+      --primary-2: #8b5cf6;
+      --accent: #44d3b8;
+      --warning: #f7c66a;
+      --danger: #ff7a7a;
+      --shadow: rgba(2, 6, 23, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, var(--bg-dark), var(--bg-mid));
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .deck {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top left, rgba(109, 140, 255, 0.22), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(68, 211, 184, 0.18), transparent 30%);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 44px 78px 60px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(32px) scale(0.985);
+      transition: opacity 0.45s ease, transform 0.5s ease;
+      display: grid;
+      grid-template-columns: 1.2fr 0.95fr;
+      gap: 30px;
+      align-items: center;
+    }
+
+    .slide.current {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+      z-index: 2;
+    }
+
+    .slide.full {
+      grid-template-columns: 1fr;
+      align-items: center;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(15, 23, 35, 0.78), rgba(9, 15, 23, 0.9));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 26px 44px var(--shadow);
+      padding: 28px 28px 24px;
+      backdrop-filter: blur(4px);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 16px;
+      line-height: 1.1;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 3vw, 4rem);
+      letter-spacing: -0.04em;
+    }
+
+    h2 {
+      font-size: clamp(1.7rem, 2.2vw, 2.8rem);
+      letter-spacing: -0.04em;
+    }
+
+    h3 {
+      font-size: clamp(1.05rem, 1.4vw, 1.5rem);
+      color: var(--accent);
+    }
+
+    p, li {
+      font-size: 1.06rem;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    .lead {
+      color: var(--muted);
+      margin-top: 18px;
+      font-size: 1.1rem;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 1.2em;
+    }
+
+    li + li {
+      margin-top: 8px;
+    }
+
+    .accent {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .primary {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .kpi {
+      background: rgba(109, 140, 255, 0.08);
+      border: 1px solid rgba(109, 140, 255, 0.25);
+      border-radius: 18px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+
+    .kpi strong {
+      display: block;
+      font-size: 2rem;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .kpi span {
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .tag::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .visual {
+      position: relative;
+      min-height: 420px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: rgba(7, 17, 31, 0.9);
+      box-shadow: 0 18px 35px var(--shadow);
+    }
+
+    .visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 16px 18px 12px;
+      background: linear-gradient(180deg, transparent, rgba(2, 6, 23, 0.88));
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      margin-top: 18px;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(15, 22, 34, 0.68);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: rgba(109, 140, 255, 0.1);
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.78rem;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .mini-card {
+      border: 1px solid rgba(68, 211, 184, 0.25);
+      background: rgba(68, 211, 184, 0.06);
+      border-radius: 18px;
+      padding: 18px 16px;
+    }
+
+    .mini-card strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-size: 1.04rem;
+    }
+
+    .controls {
+      position: absolute;
+      right: 28px;
+      bottom: 18px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(11, 18, 28, 0.8);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.28);
+    }
+
+    .controls button {
+      appearance: none;
+      border: 1px solid rgba(109, 140, 255, 0.25);
+      background: rgba(109, 140, 255, 0.12);
+      border-radius: 50%;
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .controls button:hover {
+      background: rgba(109, 140, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .counter {
+      min-width: 76px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 980px) {
+      .slide {
+        grid-template-columns: 1fr;
+        padding: 20px 18px 56px;
+        overflow: auto;
+      }
+
+      .visual {
+        min-height: 240px;
+      }
+
+      .kpis, .summary {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" aria-live="polite">
+    <section class="slide current full">
+      <div class="panel">
+        <div class="eyebrow">UD04 · Odoo 18</div>
+        <h1>Gestión Avanzada de Almacén</h1>
+        <p class="lead">
+          La realidad del almacén no siempre es homogénea: compra, almacenamiento, venta y trazabilidad requieren
+          <span class="accent">unidades de medida coherentes</span> y un <span class="primary">control preciso de cada movimiento</span>.
+        </p>
+        <div class="kpis">
+          <div class="kpi"><strong>UdM</strong><span>Conversión por categoría</span></div>
+          <div class="kpi"><strong>Lotes</strong><span>Remesas y trazabilidad</span></div>
+          <div class="kpi"><strong>Series</strong><span>Seguimiento unitario</span></div>
+        </div>
+        <div class="tags">
+          <span class="tag">Inventario</span>
+          <span class="tag">Compras</span>
+          <span class="tag">Ventas</span>
+          <span class="tag">Auditoría</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="panel">
+        <div class="eyebrow">1. Fundamentos</div>
+        <h2>Superando la gestión básica de stock</h2>
+        <ul>
+          <li>Las unidades pueden ser <span class="accent">fungibles</span> o no, según el producto y el proceso.</li>
+          <li>Un mismo artículo puede comprarse en <span class="accent">embalajes mayores</span> y venderse en <span class="accent">fracciones</span>.</li>
+          <li>El almacén exige seguimiento de <span class="primary">origen</span>, <span class="primary">ubicación</span> y <span class="primary">destino</span>.</li>
+          <li>Los sectores con garantía, caducidad o seguridad necesitan trazabilidad por <span class="accent">lotes</span> y <span class="accent">series</span>.</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <img src="assets/images/53_almacen_avanzado_resumen.png" alt="Resumen de gestión avanzada de almacén" />
+        <div class="caption">Figura 53: Conversión de embalajes a unidades base y seguimiento unitario.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="panel">
+        <div class="eyebrow">2. Unidades de Medida</div>
+        <h2>Arquitectura de conversión</h2>
+        <ul>
+          <li><span class="primary">uom.category</span> agrupa magnitudes equivalentes, como longitud o unidades.</li>
+          <li><span class="primary">uom.uom</span> define cada unidad concreta, con un ratio específico.</li>
+          <li>Las conversiones solo son válidas <span class="accent">dentro de la misma categoría</span>.</li>
+          <li>Existe una <span class="accent">unidad de referencia</span> con ratio 1,00.</li>
+        </ul>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Categoría</th>
+                <th>Base</th>
+                <th>Ejemplo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Longitud</td>
+                <td>Metro (m)</td>
+                <td>Bobina 50 m</td>
+              </tr>
+              <tr>
+                <td>Unidad</td>
+                <td>Unidades</td>
+                <td>Docena = 12</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="visual">
+        <img src="assets/images/55_uom_configuracion_categoria.png" alt="Configuración de categoría de unidades de medida" />
+        <div class="caption">Figura 55: Ratio y unidad de referencia en la categoría.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="panel">
+        <div class="eyebrow">3. Configuración del producto</div>
+        <h2>Unidad de venta, inventario y compra</h2>
+        <ul>
+          <li>En <span class="accent">Información general</span> se fija la unidad de venta e inventario.</li>
+          <li>En la pestaña <span class="accent">Compra</span> se asigna la unidad de aprovisionamiento con proveedores.</li>
+          <li>Ambas deben pertenecer a la <span class="primary">misma categoría dimensional</span>.</li>
+          <li>Odoo aplica la conversión automática desde la compra hasta el stock del almacén.</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <img src="assets/images/56a_producto_uom_general.png" alt="Unidad de medida en ficha del producto" />
+        <div class="caption">Figura 56a: Unidad de inventario en Información general.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="panel">
+        <div class="eyebrow">4. Operativa</div>
+        <h2>Compra mayorista y salida fraccionada</h2>
+        <ul>
+          <li>Se puede comprar un lote de <span class="accent">2 bobinas</span> y recibirlo como <span class="accent">100 metros</span>.</li>
+          <li>El coste unitario se recalcula con el total dividido por la cantidad recibida.</li>
+          <li>El almacén gestiona el stock con una base homogénea, aunque la venta pueda ser fraccionada.</li>
+          <li>La operación comercial queda transparente para el usuario: Odoo calcula y valida automáticamente.</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <img src="assets/images/56b_producto_uom_compra.png" alt="Unidad de medida de compra" />
+        <div class="caption">Figura 56b: Unidad de compra con proveedores.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="panel">
+        <div class="eyebrow">5. Trazabilidad</div>
+        <h2>Lotes y números de serie</h2>
+        <ul>
+          <li>En <span class="accent">Ajustes → Inventario → Trazabilidad</span> se activa la opción de lotes y series.</li>
+          <li>La ficha del producto permite rastrear por <span class="primary">cantidad</span>, <span class="primary">lotes</span> o <span class="primary">número de serie único</span>.</li>
+          <li>El modelo <span class="primary">stock.lot</span> centraliza el identificador y los movimientos asociados.</li>
+          <li>Esto permite auditoría completa del artículo durante toda su vida útil.</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <img src="assets/images/58_producto_selector_trazabilidad.png" alt="Selector de trazabilidad" />
+        <div class="caption">Figura 58: Configuración del seguimiento del producto.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="panel">
+        <div class="eyebrow">6. Recepción y salida</div>
+        <h2>Validación con trazabilidad</h2>
+        <ul>
+          <li>En la recepción (<span class="accent">WH/IN</span>) se asignan lote o serie a cada unidad o remesa.</li>
+          <li>En la salida (<span class="accent">WH/OUT</span>) se debe seleccionar exactamente qué unidades se entregan.</li>
+          <li>Si no se entregan series correctamente, Odoo bloquea la validación del albarán.</li>
+          <li>La restricción protege la integridad del stock y la trazabilidad.</li>
+        </ul>
+        <div class="summary">
+          <div class="mini-card">
+            <strong>Recepción</strong>
+            Se asigna cada serie o lote recibido y se registra su origen.
+          </div>
+          <div class="mini-card">
+            <strong>Salida</strong>
+            Se confirma el destino real de cada unidad física mediante la selección exacta.
+          </div>
+        </div>
+      </div>
+      <div class="visual">
+        <img src="assets/images/59_recepcion_asignar_series.png" alt="Asignación de series en recepción" />
+        <div class="caption">Figura 59: Operaciones detalladas en recepción.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="panel">
+        <div class="eyebrow">7. Auditoría</div>
+        <h2>Trazabilidad ascendente y descendente</h2>
+        <ul>
+          <li><span class="primary">Ascendente</span>: del cliente al proveedor. Permite ver el origen del artículo.</li>
+          <li><span class="primary">Descendente</span>: del lote o proveedor al cliente afectado. Permite actuar ante defectos.</li>
+          <li>Se revisan compras, albaranes, transferencias y entregas en un único árbol de trazabilidad.</li>
+          <li>Es fundamental para garantías, retiradas y campañas de calidad.</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <img src="assets/images/61_informe_trazabilidad_arbol.png" alt="Informe de trazabilidad arbolada" />
+        <div class="caption">Figura 61: Traza completa del lote o la serie.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="panel">
+        <div class="eyebrow">Resumen</div>
+        <h2>Conclusión</h2>
+        <ul>
+          <li>Las <span class="accent">Unidades de Medida</span> permiten adaptar el sistema a la realidad comercial del almacén.</li>
+          <li>La <span class="primary">trazabilidad</span> convierte el inventario en una infraestructura auditable y segura.</li>
+          <li>La mezcla entre <span class="accent">lotes</span>, <span class="accent">series</span> y conversiones es la base de un almacén controlado.</li>
+          <li>En Odoo 18, estas funciones se integran en una misma lógica operativa, fiscal y de calidad.</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="controls" aria-label="Controles de diapositivas">
+      <button type="button" aria-label="Anterior" onclick="prevSlide()">&#8592;</button>
+      <div class="counter" id="counter">1 / 8</div>
+      <button type="button" aria-label="Siguiente" onclick="nextSlide()">&#8594;</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    let currentIndex = 0;
+
+    function updateCounter() {
+      counter.textContent = `${currentIndex + 1} / ${slides.length}`;
+    }
+
+    function showSlide(index) {
+      currentIndex = Math.max(0, Math.min(index, slides.length - 1));
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('current', i === currentIndex);
+      });
+      updateCounter();
+    }
+
+    function nextSlide() {
+      showSlide(currentIndex + 1);
+    }
+
+    function prevSlide() {
+      showSlide(currentIndex - 1);
+    }
+
+    document.addEventListener('keydown', (event) => {
+      const key = event.key;
+      if (["ArrowRight", "PageDown", " ", "ArrowDown"].includes(key)) {
+        event.preventDefault();
+        nextSlide();
+      } else if (["ArrowLeft", "PageUp", "ArrowUp"].includes(key)) {
+        event.preventDefault();
+        prevSlide();
+      } else if (key === "Home") {
+        event.preventDefault();
+        showSlide(0);
+      } else if (key === "End") {
+        event.preventDefault();
+        showSlide(slides.length - 1);
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (event.target.closest('button')) return;
+      nextSlide();
+    });
+
+    updateCounter();
+  </script>
+</body>
+</html>
