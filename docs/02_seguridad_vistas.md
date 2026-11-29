@@ -256,11 +256,11 @@ Declaramos la vista en `views/library_book_views.xml`:
 
 ### ✍️ Tu turno: Ejercicio Guiado 2.2 (Ampliando la Vista List)
 
-> **Reto interactivo para el alumno:**
-> Queremos que los dependientes puedan ver la **fecha de edición** de la obra, pero que no recargue la vista por defecto.
-> 
-> 1. Añade a la vista `<list>` el campo `edition_date` configurado como **oculto opcional** (`optional="hide"`).
-> 2. Haz que las filas cuyo precio de venta sea superior a 40 euros se resalten en azul mediante el decorador `decoration-info="list_price &gt; 40"`. *(Recuerda que en XML el operador mayor que `>` debe escaparse como `&gt;`)*.
+!!! example "Reto interactivo para el alumno"
+    Queremos que los dependientes puedan ver la **fecha de edición** de la obra, pero que no recargue la vista por defecto:
+
+    1. Añade a la vista `<list>` el campo `edition_date` configurado como **oculto opcional** (`optional="hide"`).
+    2. Haz que las filas cuyo precio de venta sea superior a 40 euros se resalten en azul mediante el decorador `decoration-info="list_price &gt; 40"`. *(Recuerda que en XML el operador mayor que `>` debe escaparse como `&gt;`)*.
 
 ??? success "Ver solución del Ejercicio 2.2"
     Modifica la etiqueta `<list>` y añade el campo dentro de `views/library_book_views.xml`:
@@ -361,11 +361,11 @@ Implementamos la vista formulario en `views/library_book_views.xml`:
 
 ### ✍️ Tu turno: Ejercicio Guiado 2.3 (Comprobación de Seguridad en la Vista)
 
-> **Reto interactivo para el alumno:**
-> 1. Inicia sesión con el usuario administrador (que pertenece al grupo Manager). Abre un libro y confirma que la pestaña *"Observaciones Internas"* está visible.
-> 2. Crea un nuevo usuario en **Ajustes → Usuarios**, llámalo *"Vendedor Prueba"*, y asígnale en la sección GestiLibro únicamente el rol de **Vendedor**.
-> 3. Abre una ventana de incógnito en tu navegador, inicia sesión como *"Vendedor Prueba"* y accede a un libro.
-> 4. **Comprobación:** ¿Aparece la pestaña *"Observaciones Internas"*? ¿Permite Odoo a este usuario borrar el libro con la opción *Acción → Suprimir*? (Debería lanzar un error de denegación de permisos).
+!!! example "Reto interactivo para el alumno"
+    1. Inicia sesión con el usuario administrador (que pertenece al grupo Manager). Abre un libro y confirma que la pestaña *"Observaciones Internas"* está visible.
+    2. Crea un nuevo usuario en **Ajustes → Usuarios**, llámalo *"Vendedor Prueba"*, y asígnale en la sección GestiLibro únicamente el rol de **Vendedor**.
+    3. Abre una ventana de incógnito en tu navegador, inicia sesión como *"Vendedor Prueba"* y accede a un libro.
+    4. **Comprobación:** ¿Aparece la pestaña *"Observaciones Internas"*? ¿Permite Odoo a este usuario borrar el libro con la opción *Acción → Suprimir*? (Debería lanzar un error de denegación de permisos).
 
 ![Vista Formulario completa de un libro](assets/images/ud05_06_vista_formulario_libro.png "Formulario del libro con avatar, dos columnas y pestañas de notebook")
 
