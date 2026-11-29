@@ -8,11 +8,11 @@ En cualquier empresa comercial, el catálogo de productos es el corazón operati
 
 En nuestro caso de estudio, **GestiLibro**, gestionamos una cadena de librerías independiente. Una librería no vende artículos genéricos: comercializa libros, los cuales poseen características muy particulares que un sistema ERP estándar no modela de forma nativa con suficiente detalle:
 
-* Disponen de un identificador universal estandarizado (**ISBN** de 13 dígitos).
-* Requieren información bibliográfica (**título, año de edición, género literario, sinopsis**).
-* Cuentan con soporte multimedia (la **portada física** del ejemplar).
-* Tienen doble valoración económica (**precio de coste** frente a **precio de venta al público**).
-* Tienen un ciclo de disponibilidad comercial (**disponible, agotado o descatalogado**).
+- Disponen de un identificador universal estandarizado (**ISBN** de 13 dígitos).
+- Requieren información bibliográfica (**título, año de edición, género literario, sinopsis**).
+- Cuentan con soporte multimedia (la **portada física** del ejemplar).
+- Tienen doble valoración económica (**precio de coste** frente a **precio de venta al público**).
+- Tienen un ciclo de disponibilidad comercial (**disponible, agotado o descatalogado**).
 
 El objetivo de este primer bloque es construir los cimientos de la aplicación: comprender la arquitectura interna de Odoo 18, estructurar un módulo profesional desde cero y definir nuestro primer modelo de datos relacional mediante el **ORM (Object-Relational Mapping)** de Odoo.
 
@@ -357,9 +357,9 @@ Para consolidar los conceptos de este bloque antes de pasar a la seguridad y las
 
 ## 7. Referencias Oficiales
 
-* [Odoo 18 Developer Documentation - Chapter 1: Architecture Overview](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/01_architecture.html)
-* [Odoo 18 Developer Documentation - Chapter 2: A New Application](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/02_newapp.html)
-* [Odoo 18 Developer Documentation - Chapter 3: Models And Basic Fields](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/03_basicmodel.html)
-* [Odoo ORM API Reference: Fields](https://www.odoo.com/documentation/18.0/es/developer/reference/backend/orm.html#fields)
+- [Odoo 18 Developer Documentation - Chapter 1: Architecture Overview](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/01_architecture.html)
+- [Odoo 18 Developer Documentation - Chapter 2: A New Application](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/02_newapp.html)
+- [Odoo 18 Developer Documentation - Chapter 3: Models And Basic Fields](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/03_basicmodel.html)
+- [Odoo ORM API Reference: Fields](https://www.odoo.com/documentation/18.0/es/developer/reference/backend/orm.html#fields)
 
 ---

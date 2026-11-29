@@ -7,6 +7,7 @@
 En el bloque anterior creamos el modelo `library.book` y comprobamos que el ORM generó la tabla correspondiente en PostgreSQL. Sin embargo, al iniciar sesión en Odoo no podemos ver nuestros libros por ningún lado en la interfaz web.
 
 ¿Por qué ocurre esto?
+
 1. **Seguridad por defecto:** En Odoo rige el principio de privilegios mínimos. Si un modelo no tiene concedidos permisos explícitos de acceso a través de un archivo CSV de seguridad, Odoo **oculta por completo** cualquier menú asociado o lanza un error de acceso (`AccessError`) para evitar fugas de información.
 2. **Falta de componentes de interfaz:** Necesitamos indicarle al servidor qué acción de ventana (`act_window`) debe dispararse al pulsar sobre un menú, cómo debe verse la lista de libros y cómo debe estructurarse el formulario para editar cada ejemplar.
 
@@ -51,8 +52,9 @@ Siguiendo la metodología del tutorial oficial de Odoo, intercalaremos explicaci
 ### Paso 1: Definición de Grupos y Roles de Seguridad (`res_groups.xml`)
 
 En un entorno comercial como una librería existen distintos perfiles de empleados. No todos deben tener los mismos privilegios:
-* **Vendedor / Dependiente:** Debe poder consultar el catálogo, registrar libros y editar datos básicos, pero no debería tener permiso para eliminar obras del histórico.
-* **Responsable / Manager:** Administrador de la librería con permisos plenos (lectura, escritura, creación y borrado) y acceso exclusivo a notas internas o costes.
+
+- **Vendedor / Dependiente:** Debe poder consultar el catálogo, registrar libros y editar datos básicos, pero no debería tener permiso para eliminar obras del histórico.
+- **Responsable / Manager:** Administrador de la librería con permisos plenos (lectura, escritura, creación y borrado) y acceso exclusivo a notas internas o costes.
 
 En Odoo los roles se representan mediante el modelo `res.groups`. Creamos el fichero `security/res_groups.xml`:
 
@@ -84,8 +86,8 @@ En Odoo los roles se representan mediante el modelo `res.groups`. Creamos el fic
 ```
 
 #### Explicación de piezas clave:
-* `implied_ids`: Permite la herencia de permisos. El grupo `group_library_manager` contiene al grupo `group_library_user` mediante la tupla especial de Odoo `(4, ref('id_externo'))`. Cualquier usuario asignado como Manager heredará automáticamente todos los permisos del Vendedor.
-* `users`: Asignamos directamente los usuarios administradores del sistema (`base.user_admin` y `base.user_root`) al grupo Manager para garantizar que siempre tengamos acceso durante el desarrollo.
+- `implied_ids`: Permite la herencia de permisos. El grupo `group_library_manager` contiene al grupo `group_library_user` mediante la tupla especial de Odoo `(4, ref('id_externo'))`. Cualquier usuario asignado como Manager heredará automáticamente todos los permisos del Vendedor.
+- `users`: Asignamos directamente los usuarios administradores del sistema (`base.user_admin` y `base.user_root`) al grupo Manager para garantizar que siempre tengamos acceso durante el desarrollo.
 
 ---
 
@@ -122,6 +124,7 @@ access_library_book_manager,library.book.manager,model_library_book,group_librar
 ### Paso 3: Acciones de Ventana y Estructura de Menús
 
 En Odoo, un menú no abre directamente una tabla; lo que hace es invocar una **Acción de Ventana** (`ir.actions.act_window`). La acción le indica al cliente web:
+
 1. Qué modelo consultar (`res_model`).
 2. En qué modos de visualización presentarlo (`view_mode`).
 
@@ -200,6 +203,7 @@ En `__manifest__.py`, debemos declarar los archivos en la clave `'data'`.
    ```bash
    docker restart gestilibro_odoo18
    ```
+
 2. Accede con el navegador a `http://localhost:8069`.
 3. Ve a **Aplicaciones**, busca **GestiLibro** y pulsa en los tres puntos $\rightarrow$ **Actualizar**.
 4. ¡Comprueba que ahora aparece el menú **GestiLibro** en la barra superior con el submenú **Catálogo $\rightarrow$ Libros**!
@@ -216,9 +220,10 @@ En `__manifest__.py`, debemos declarar los archivos en la clave `'data'`.
 Hasta Odoo 17, las vistas tabulares se declaraban con la etiqueta `<tree>`. **En Odoo 18, la etiqueta `<tree>` ha sido eliminada por completo en favor de `<list>`**. Si utilizas `<tree>`, Odoo 18 emitirá una advertencia o fallará la validación del esquema XML.
 
 Además, en Odoo 18 disponemos de:
-* **Decoradores CSS condicionales:** Atributos como `decoration-danger="..."`, `decoration-warning="..."`, `decoration-muted="..."` evaluados mediante expresiones Python directas.
-* **Columnas opcionales:** Atributo `optional="show"` (visible pero desactivable por el usuario) u `optional="hide"` (oculta por defecto, pero activable con el selector de columnas de la esquina superior derecha).
-* **Widget `badge`:** Muestra estados con pastillas de colores atractivas.
+
+- **Decoradores CSS condicionales:** Atributos como `decoration-danger="..."`, `decoration-warning="..."`, `decoration-muted="..."` evaluados mediante expresiones Python directas.
+- **Columnas opcionales:** Atributo `optional="show"` (visible pero desactivable por el usuario) u `optional="hide"` (oculta por defecto, pero activable con el selector de columnas de la esquina superior derecha).
+- **Widget `badge`:** Muestra estados con pastillas de colores atractivas.
 
 Declaramos la vista en `views/library_book_views.xml`:
 
@@ -279,6 +284,7 @@ Declaramos la vista en `views/library_book_views.xml`:
 ### Paso 5: La Vista Formulario (`<form>`) y Maquetación con Pestañas
 
 Cuando el usuario hace clic sobre un libro o pulsa en **Nuevo**, Odoo abre la vista formulario (`<form>`). Una buena vista formulario en Odoo sigue un diseño visual estándar:
+
 1. `<sheet>`: Simula una hoja de papel centrada en la pantalla.
 2. Portada en la esquina superior derecha (`widget="image" class="oe_avatar"`).
 3. Título en tamaño grande (`<div class="oe_title"><h1>...</h1></div>`).
@@ -346,9 +352,10 @@ Implementamos la vista formulario en `views/library_book_views.xml`:
 ```
 
 #### Novedades de sintaxis en Odoo 18:
-* **Adiós a `attrs`:** En versiones previas a Odoo 17 se usaba `attrs="{'invisible': [('state', '=', 'sold_out')]}"`. En Odoo 18 se utilizan expresiones directas de Python:  
+- **Adiós a `attrs`:** En versiones previas a Odoo 17 se usaba `attrs="{'invisible': [('state', '=', 'sold_out')]}"`. En Odoo 18 se utilizan expresiones directas de Python:  
   `invisible="state == 'sold_out'"` o `readonly="state != 'available'"`.
-* `class="oe_avatar"`: Estilo CSS nativo de Odoo que flota el campo de imagen a la derecha con bordes redondeados y sombra.
+
+- `class="oe_avatar"`: Estilo CSS nativo de Odoo que flota el campo de imagen a la derecha con bordes redondeados y sombra.
 
 ---
 
@@ -370,6 +377,7 @@ Implementamos la vista formulario en `views/library_book_views.xml`:
 ### Paso 6: Filtros y Agrupaciones con la Vista de Búsqueda (`<search>`)
 
 La vista `<search>` controla la caja de búsqueda superior derecha del cliente web. Permite:
+
 1. Buscar registros por coincidencia de texto en campos concretos (`<field name="..."/>`).
 2. Aplicar **filtros predefinidos** basados en dominios ORM (`<filter domain="[...]"/>`).
 3. Crear **agrupaciones dinámicas** (*group by*) para organizar la lista en acordeones desplegables.
@@ -429,9 +437,10 @@ docker exec -it gestilibro_odoo18 odoo -d postgres -u library --stop-after-init
 ```
 
 Parámetros utilizados:
-* `-d postgres`: Especifica la base de datos de destino.
-* `-u library`: Actualiza (*upgrade*) el módulo `library` (enlazado como `gestilibro`).
-* `--stop-after-init`: Ejecuta la actualización de las vistas y esquemas en PostgreSQL y se detiene sin dejar el proceso en ejecución bloqueando el puerto.
+
+- `-d postgres`: Especifica la base de datos de destino.
+- `-u library`: Actualiza (*upgrade*) el módulo `library` (enlazado como `gestilibro`).
+- `--stop-after-init`: Ejecuta la actualización de las vistas y esquemas en PostgreSQL y se detiene sin dejar el proceso en ejecución bloqueando el puerto.
 
 Tras ejecutarlo, refresca la página con `F5` o `Ctrl+Shift+R` en tu navegador.
 
@@ -461,12 +470,14 @@ Practica los conceptos aprendidos con estos dos retos complementarios:
        ```xml
        <field name="list_price" sum="Valor Total PVP"/>
        ```
+
     2. En `views/library_book_views.xml` (vista `<search>`):
        ```xml
        <filter string="Libros Extensos (+500 págs)" 
                name="filter_long_books" 
                domain="[('pages', '&gt;', 500)]"/>
        ```
+
     3. En `views/library_book_views.xml` (dentro del `<group expand="0" string="Agrupar por">` de `<search>`):
        ```xml
        <filter string="Estado" name="group_by_state" context="{'group_by': 'state'}"/>
@@ -476,10 +487,10 @@ Practica los conceptos aprendidos con estos dos retos complementarios:
 
 ## 7. Referencias Oficiales
 
-* [Odoo 18 Developer Documentation - Chapter 4: Security - A Brief Introduction](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/04_securityintro.html)
-* [Odoo 18 Developer Documentation - Chapter 5: Finally, Some UI To Play With](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/05_firstui.html)
-* [Odoo 18 Developer Documentation - Chapter 6: Basic Views](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/06_basicviews.html)
-* [Odoo View Architectures Reference (List, Form, Search)](https://www.odoo.com/documentation/18.0/es/developer/reference/backend/views.html)
+- [Odoo 18 Developer Documentation - Chapter 4: Security - A Brief Introduction](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/04_securityintro.html)
+- [Odoo 18 Developer Documentation - Chapter 5: Finally, Some UI To Play With](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/05_firstui.html)
+- [Odoo 18 Developer Documentation - Chapter 6: Basic Views](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/06_basicviews.html)
+- [Odoo View Architectures Reference (List, Form, Search)](https://www.odoo.com/documentation/18.0/es/developer/reference/backend/views.html)
 
 ---
 
