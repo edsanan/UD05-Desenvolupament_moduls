@@ -8,6 +8,7 @@
         <field name="model">library.book</field>
         <field name="arch" type="xml">
             <list string="Libros" 
+                  decoration-info="list_price &gt; 40"
                   decoration-danger="state == 'sold_out'" 
                   decoration-muted="state == 'discontinued'">
                 <field name="name" string="Título"/>
