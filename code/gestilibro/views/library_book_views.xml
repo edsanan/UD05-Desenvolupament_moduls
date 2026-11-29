@@ -73,7 +73,7 @@
                                 <field name="edition_date"/>
                             </group>
                         </page>
-                        <page string="Observaciones Internas" name="internal_notes" groups="gestilibro.group_library_manager">
+                        <page string="Observaciones Internas" name="internal_notes" groups="library.group_library_manager">
                             <field name="internal_notes" placeholder="Notas privadas reservadas para los responsables de la librería..."/>
                         </page>
                     </notebook>

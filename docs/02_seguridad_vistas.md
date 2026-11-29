@@ -334,7 +334,7 @@ Implementamos la vista formulario en `views/library_book_views.xml`:
                     <!-- Esta pestaña solo será visible para el grupo Responsable / Manager -->
                     <page string="Observaciones Internas" 
                           name="internal_notes" 
-                          groups="gestilibro.group_library_manager">
+                          groups="library.group_library_manager">
                         <field name="internal_notes" placeholder="Notas privadas de la librería..."/>
                     </page>
                 </notebook>
