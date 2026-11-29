@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Categoría de módulo para agrupar los permisos en la ficha de usuario -->
+    <record id="module_category_library" model="ir.module.category">
+        <field name="name">GestiLibro</field>
+        <field name="description">Control de acceso y permisos para la gestión de librerías</field>
+        <field name="sequence">20</field>
+    </record>
+
+    <!-- Grupo: Vendedor / Usuario básico -->
+    <record id="group_library_user" model="res.groups">
+        <field name="name">Vendedor</field>
+        <field name="category_id" ref="module_category_library"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Grupo: Responsable / Manager -->
+    <record id="group_library_manager" model="res.groups">
+        <field name="name">Responsable / Manager</field>
+        <field name="category_id" ref="module_category_library"/>
+        <field name="implied_ids" eval="[(4, ref('group_library_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

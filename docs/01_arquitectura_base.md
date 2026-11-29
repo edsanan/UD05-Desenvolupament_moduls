@@ -270,18 +270,12 @@ docker logs -f gestilibro_odoo18
 
 ![Actualizar lista de aplicaciones en Odoo 18](assets/images/ud05_01_actualizar_lista_apps.png "Ventana modal para actualizar el listado de aplicaciones de Odoo")
 
-> [!TIP] Captura requerida: `assets/images/ud05_01_actualizar_lista_apps.png`
-> **Qué debe mostrar la imagen:** Menú de Aplicaciones en Odoo 18 con el botón "Actualizar lista de aplicaciones" abierto y la confirmación en pantalla.
-
 ### 4.3. Instalar el Módulo GestiLibro
 
 1. En el buscador del panel de Aplicaciones, elimina el filtro por defecto *"Aplicaciones"* si no aparece y busca `GestiLibro`.
 2. Haz clic en el botón **Activar / Instalar**.
 
 ![Módulo GestiLibro en el catálogo de aplicaciones](assets/images/ud05_02_modulo_gestilibro_apps.png "Tarjeta del módulo GestiLibro lista para instalar")
-
-> [!TIP] Captura requerida: `assets/images/ud05_02_modulo_gestilibro_apps.png`
-> **Qué debe mostrar la imagen:** La tarjeta del módulo "GestiLibro" con su descripción y el botón "Activar" visible.
 
 ### 4.4. Comprobación del Modelo en la Base de Datos
 
@@ -317,9 +311,6 @@ También podemos comprobarlo desde la interfaz gráfica de Odoo en modo desarrol
 **Ajustes** → **Técnico** → **Estructura de la base de datos** → **Modelos** y buscando `library.book`.
 
 ![Inspección del modelo library.book en el menú Técnico](assets/images/ud05_03_inspeccion_modelo_debug.png "Detalle del modelo library.book y sus campos en Odoo")
-
-> [!TIP] Captura requerida: `assets/images/ud05_03_inspeccion_modelo_debug.png`
-> **Qué debe mostrar la imagen:** Vista formulario del modelo `library.book` dentro de Ajustes > Técnico > Modelos, listando todos los campos creados.
 
 ---
 
@@ -372,11 +363,3 @@ Para consolidar los conceptos de este bloque antes de pasar a la seguridad y las
 * [Odoo ORM API Reference: Fields](https://www.odoo.com/documentation/18.0/es/developer/reference/backend/orm.html#fields)
 
 ---
-
-## 📸 Checklist de Capturas de Pantalla del Bloque 1
-
-| Archivo de Imagen | Resolución / Estado esperado |
-| :--- | :--- |
-| `assets/images/ud05_01_actualizar_lista_apps.png` | Ventana emergente "Actualizar lista de aplicaciones" en Odoo 18 con el botón activo. |
-| `assets/images/ud05_02_modulo_gestilibro_apps.png` | Ficha del módulo GestiLibro en el catálogo de Aplicaciones mostrando el botón "Activar". |
-| `assets/images/ud05_03_inspeccion_modelo_debug.png` | Formulario técnico del modelo `library.book` en *Ajustes > Técnico > Modelos* con las columnas visibles. |

@@ -28,7 +28,12 @@ Funcionalidades del módulo:
         'base',
     ],
     'data': [
-        # La seguridad y las vistas se incorporarán en el Bloque 2
+        # Seguridad: grupos primero, accesos después
+        'security/res_groups.xml',
+        'security/ir.model.access.csv',
+        # Vistas: vistas y acciones primero, menús al final
+        'views/library_book_views.xml',
+        'views/library_menus.xml',
     ],
     'demo': [],
 }

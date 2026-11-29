@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menú raíz principal de la aplicación en la barra superior -->
+    <menuitem id="menu_library_root" 
+              name="GestiLibro" 
+              sequence="10"/>
+
+    <!-- Menú de segundo nivel: Catálogo -->
+    <menuitem id="menu_library_catalog" 
+              name="Catálogo" 
+              parent="menu_library_root" 
+              sequence="10"/>
+
+    <!-- Menú de acción final: Libros -->
+    <menuitem id="menu_library_books" 
+              name="Libros" 
+              parent="menu_library_catalog" 
+              action="action_library_book" 
+              sequence="10"/>
+</odoo>

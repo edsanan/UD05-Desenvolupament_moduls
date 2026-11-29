@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ======================================================== -->
+    <!-- VISTA LIST (Nativa Odoo 18: etiqueta <list> en vez de <tree>) -->
+    <!-- ======================================================== -->
+    <record id="view_library_book_list" model="ir.ui.view">
+        <field name="name">library.book.list</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <list string="Libros" 
+                  decoration-danger="state == 'sold_out'" 
+                  decoration-muted="state == 'discontinued'">
+                <field name="name" string="Título"/>
+                <field name="isbn"/>
+                <field name="genre"/>
+                <field name="publication_year" optional="show"/>
+                <field name="pages" optional="hide"/>
+                <field name="edition_date" optional="hide"/>
+                <field name="cost_price" optional="hide"/>
+                <field name="list_price"/>
+                <field name="state" 
+                       widget="badge" 
+                       decoration-success="state == 'available'" 
+                       decoration-warning="state == 'sold_out'" 
+                       decoration-danger="state == 'discontinued'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ======================================================== -->
+    <!-- VISTA FORMULARIO (<form>)                                -->
+    <!-- ======================================================== -->
+    <record id="view_library_book_form" model="ir.ui.view">
+        <field name="name">library.book.form</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <form string="Libro">
+                <sheet>
+                    <!-- Portada del libro colocada como avatar a la derecha -->
+                    <field name="cover_image" widget="image" class="oe_avatar"/>
+
+                    <!-- Título principal de la obra -->
+                    <div class="oe_title">
+                        <label for="name" string="Título de la Obra"/>
+                        <h1>
+                            <field name="name" placeholder="Ej. Don Quijote de la Mancha"/>
+                        </h1>
+                    </div>
+
+                    <!-- Datos generales en dos columnas organizadas -->
+                    <group>
+                        <group string="Identificación y Clasificación">
+                            <field name="isbn" placeholder="978-84-376-0494-7"/>
+                            <field name="genre"/>
+                            <field name="state"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Datos Económicos y Publicación">
+                            <field name="list_price"/>
+                            <field name="cost_price"/>
+                            <field name="publication_year"/>
+                        </group>
+                    </group>
+
+                    <!-- Pestañas de detalle inferior con <notebook> -->
+                    <notebook>
+                        <page string="Sinopsis" name="description">
+                            <field name="description" placeholder="Escribe aquí un resumen del argumento o contenido del libro..."/>
+                        </page>
+                        <page string="Detalles de Edición" name="edition_details">
+                            <group>
+                                <field name="pages"/>
+                                <field name="edition_date"/>
+                            </group>
+                        </page>
+                        <page string="Observaciones Internas" name="internal_notes" groups="gestilibro.group_library_manager">
+                            <field name="internal_notes" placeholder="Notas privadas reservadas para los responsables de la librería..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ======================================================== -->
+    <!-- VISTA DE BÚSQUEDA Y FILTROS (<search>)                   -->
+    <!-- ======================================================== -->
+    <record id="view_library_book_search" model="ir.ui.view">
+        <field name="name">library.book.search</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Libros">
+                <!-- Campos con búsqueda rápida por texto -->
+                <field name="name" string="Título"/>
+                <field name="isbn"/>
+
+                <!-- Filtros predefinidos -->
+                <filter string="Disponibles" name="filter_available" domain="[('state', '=', 'available')]"/>
+                <filter string="Agotados" name="filter_sold_out" domain="[('state', '=', 'sold_out')]"/>
+                <separator/>
+                <filter string="Archivados" name="filter_archived" domain="[('active', '=', False)]"/>
+
+                <!-- Agrupaciones -->
+                <group expand="0" string="Agrupar por">
+                    <filter string="Género Literario" name="group_by_genre" context="{'group_by': 'genre'}"/>
+                    <filter string="Estado" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Año de Publicación" name="group_by_year" context="{'group_by': 'publication_year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ======================================================== -->
+    <!-- ACCIÓN DE VENTANA (ir.actions.act_window)                -->
+    <!-- ======================================================== -->
+    <record id="action_library_book" model="ir.actions.act_window">
+        <field name="name">Catálogo de Libros</field>
+        <field name="res_model">library.book</field>
+        <!-- En Odoo 18 se especifica "list,form" (no "tree,form") -->
+        <field name="view_mode">list,form</field>
+        <!-- Filtro por defecto: libros disponibles -->
+        <field name="context">{'search_default_filter_available': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                ¡Registra el primer libro en el catálogo!
+            </p>
+            <p>
+                Añade obras, gestiona precios, portadas e ISBNs para la librería.
+            </p>
+        </field>
+    </record>
+</odoo>
