@@ -114,8 +114,8 @@ access_library_book_user,library.book.user,model_library_book,group_library_user
 access_library_book_manager,library.book.manager,model_library_book,group_library_manager,1,1,1,1
 ```
 
-> [!IMPORTANT] Identificadores de Modelo en Odoo
-> Odoo genera automáticamente el identificador XML de cada modelo anteponiendo la palabra `model_` y sustituyendo los puntos por barras bajas. Por tanto, para `library.book`, su identificador siempre es **`model_library_book`**.
+!!! info "Identificadores de Modelo en Odoo"
+    Odoo genera automáticamente el identificador XML de cada modelo anteponiendo la palabra `model_` y sustituyendo los puntos por barras bajas. Por tanto, para `library.book`, su identificador siempre es **`model_library_book`**.
 
 ---
 
@@ -177,10 +177,11 @@ Creamos el fichero `views/library_menus.xml`:
 
 En `__manifest__.py`, debemos declarar los archivos en la clave `'data'`. 
 
-> [!WARNING] El orden de carga es crítico
-> Odoo lee los ficheros XML y CSV en orden secuencial estricto. 
-> 1. Los grupos (`res_groups.xml`) deben cargarse **antes** que el CSV de accesos.
-> 2. Las acciones de ventana (`library_book_views.xml`) deben cargarse **antes** que los menús (`library_menus.xml`), ya que un `<menuitem action="action_library_book">` fallará con un error `External ID not found` si la acción no ha sido creada previamente.
+!!! warning "El orden de carga es crítico"
+    Odoo lee los ficheros XML y CSV en orden secuencial estricto:
+    
+    1. Los grupos (`res_groups.xml`) deben cargarse **antes** que el CSV de accesos.
+    2. Las acciones de ventana (`library_book_views.xml`) deben cargarse **antes** que los menús (`library_menus.xml`), ya que un `<menuitem action="action_library_book">` fallará con un error `External ID not found` si la acción no ha sido creada previamente.
 
 ```python title="code/gestilibro/__manifest__.py"
     'data': [
@@ -205,8 +206,8 @@ En `__manifest__.py`, debemos declarar los archivos en la clave `'data'`.
 
 ![Menú de GestiLibro visible en la barra superior](assets/images/ud05_04_menu_gestilibro.png "Menú GestiLibro con el submenú Catálogo > Libros")
 
-> [!TIP] Captura requerida: `assets/images/ud05_04_menu_gestilibro.png`
-> **Qué debe mostrar la imagen:** Interfaz de Odoo 18 con el menú superior "GestiLibro" desplegado y la opción "Libros" accesible.
+!!! tip "Captura requerida: `assets/images/ud05_04_menu_gestilibro.png`"
+    **Qué debe mostrar la imagen:** Interfaz de Odoo 18 con el menú superior "GestiLibro" desplegado y la opción "Libros" accesible.
 
 ---
 
@@ -270,8 +271,8 @@ Declaramos la vista en `views/library_book_views.xml`:
 
 ![Vista de Lista de libros con decoradores de color](assets/images/ud05_05_vista_lista_libros.png "Vista list en Odoo 18 mostrando insignias de estado y selector de columnas")
 
-> [!TIP] Captura requerida: `assets/images/ud05_05_vista_lista_libros.png`
-> **Qué debe mostrar la imagen:** La vista de lista con al menos 2 o 3 libros creados, donde se aprecien los colores de estado y el desplegable de columnas activables.
+!!! tip "Captura requerida: `assets/images/ud05_05_vista_lista_libros.png`"
+    **Qué debe mostrar la imagen:** La vista de lista con al menos 2 o 3 libros creados, donde se aprecien los colores de estado y el desplegable de columnas activables.
 
 ---
 
@@ -361,8 +362,8 @@ Implementamos la vista formulario en `views/library_book_views.xml`:
 
 ![Vista Formulario completa de un libro](assets/images/ud05_06_vista_formulario_libro.png "Formulario del libro con avatar, dos columnas y pestañas de notebook")
 
-> [!TIP] Captura requerida: `assets/images/ud05_06_vista_formulario_libro.png`
-> **Qué debe mostrar la imagen:** Formulario de un libro completo con título en grande, portada cargada a la derecha, datos en 2 columnas y las pestañas visibles.
+!!! tip "Captura requerida: `assets/images/ud05_06_vista_formulario_libro.png`"
+    **Qué debe mostrar la imagen:** Formulario de un libro completo con título en grande, portada cargada a la derecha, datos en 2 columnas y las pestañas visibles.
 
 ---
 
@@ -414,8 +415,8 @@ Prefijando con `search_default_` el atributo `name` de cualquier `<filter>`, Odo
 
 ![Búsqueda, filtros y agrupación en Odoo 18](assets/images/ud05_07_filtros_agrupaciones_search.png "Barra de búsqueda con filtros predefinidos y grupos activos")
 
-> [!TIP] Captura requerida: `assets/images/ud05_07_filtros_agrupaciones_search.png`
-> **Qué debe mostrar la imagen:** Desplegable de filtros activos en la barra de búsqueda mostrando el filtro "Disponibles" y la agrupación por "Género Literario".
+!!! tip "Captura requerida: `assets/images/ud05_07_filtros_agrupaciones_search.png`"
+    **Qué debe mostrar la imagen:** Desplegable de filtros activos en la barra de búsqueda mostrando el filtro "Disponibles" y la agrupación por "Género Literario".
 
 ---
 
