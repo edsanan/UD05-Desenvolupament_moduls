@@ -205,8 +205,8 @@ En `__manifest__.py`, debemos declarar los archivos en la clave `'data'`.
    ```
 
 2. Accede con el navegador a `http://localhost:8069`.
-3. Ve a **Aplicaciones**, busca **GestiLibro** y pulsa en los tres puntos $\rightarrow$ **Actualizar**.
-4. ¡Comprueba que ahora aparece el menú **GestiLibro** en la barra superior con el submenú **Catálogo $\rightarrow$ Libros**!
+3. Ve a **Aplicaciones**, busca **GestiLibro** y pulsa en los tres puntos → **Actualizar**.
+4. ¡Comprueba que ahora aparece el menú **GestiLibro** en la barra superior con el submenú **Catálogo → Libros**!
 
 ![Menú de GestiLibro visible en la barra superior](assets/images/ud05_04_menu_gestilibro.png "Menú GestiLibro con el submenú Catálogo > Libros")
 
@@ -363,9 +363,9 @@ Implementamos la vista formulario en `views/library_book_views.xml`:
 
 > **Reto interactivo para el alumno:**
 > 1. Inicia sesión con el usuario administrador (que pertenece al grupo Manager). Abre un libro y confirma que la pestaña *"Observaciones Internas"* está visible.
-> 2. Crea un nuevo usuario en **Ajustes $\rightarrow$ Usuarios**, llámalo *"Vendedor Prueba"*, y asígnale en la sección GestiLibro únicamente el rol de **Vendedor**.
+> 2. Crea un nuevo usuario en **Ajustes → Usuarios**, llámalo *"Vendedor Prueba"*, y asígnale en la sección GestiLibro únicamente el rol de **Vendedor**.
 > 3. Abre una ventana de incógnito en tu navegador, inicia sesión como *"Vendedor Prueba"* y accede a un libro.
-> 4. **Comprobación:** ¿Aparece la pestaña *"Observaciones Internas"*? ¿Permite Odoo a este usuario borrar el libro con la opción *Acción $\rightarrow$ Suprimir*? (Debería lanzar un error de denegación de permisos).
+> 4. **Comprobación:** ¿Aparece la pestaña *"Observaciones Internas"*? ¿Permite Odoo a este usuario borrar el libro con la opción *Acción → Suprimir*? (Debería lanzar un error de denegación de permisos).
 
 ![Vista Formulario completa de un libro](assets/images/ud05_06_vista_formulario_libro.png "Formulario del libro con avatar, dos columnas y pestañas de notebook")
 
