@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Secuencia correlativa para los pedidos de venta -->
+    <record id="seq_library_order" model="ir.sequence">
+        <field name="name">Secuencia de Pedidos GestiLibro</field>
+        <field name="code">library.order</field>
+        <field name="prefix">PED/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+</odoo>

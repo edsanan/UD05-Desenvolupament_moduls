@@ -1,3 +1,15 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_library_book_user,library.book.user,model_library_book,group_library_user,1,1,1,0
 access_library_book_manager,library.book.manager,model_library_book,group_library_manager,1,1,1,1
+access_library_author_user,library.author.user,model_library_author,group_library_user,1,1,1,0
+access_library_author_manager,library.author.manager,model_library_author,group_library_manager,1,1,1,1
+access_library_publisher_user,library.publisher.user,model_library_publisher,group_library_user,1,1,1,0
+access_library_publisher_manager,library.publisher.manager,model_library_publisher,group_library_manager,1,1,1,1
+access_library_store_user,library.store.user,model_library_store,group_library_user,1,0,0,0
+access_library_store_manager,library.store.manager,model_library_store,group_library_manager,1,1,1,1
+access_library_store_stock_user,library.store.stock.user,model_library_store_stock,group_library_user,1,1,1,0
+access_library_store_stock_manager,library.store.stock.manager,model_library_store_stock,group_library_manager,1,1,1,1
+access_library_order_user,library.order.user,model_library_order,group_library_user,1,1,1,0
+access_library_order_manager,library.order.manager,model_library_order,group_library_manager,1,1,1,1
+access_library_order_line_user,library.order.line.user,model_library_order_line,group_library_user,1,1,1,0
+access_library_order_line_manager,library.order.line.manager,model_library_order_line,group_library_manager,1,1,1,1

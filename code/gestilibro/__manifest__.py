@@ -31,8 +31,14 @@ Funcionalidades del módulo:
         # Seguridad: grupos primero, accesos después
         'security/res_groups.xml',
         'security/ir.model.access.csv',
+        # Datos iniciales (secuencias)
+        'data/library_sequence_data.xml',
         # Vistas: vistas y acciones primero, menús al final
         'views/library_book_views.xml',
+        'views/library_author_views.xml',
+        'views/library_publisher_views.xml',
+        'views/library_store_views.xml',
+        'views/library_order_views.xml',
         'views/library_menus.xml',
     ],
     'demo': [],

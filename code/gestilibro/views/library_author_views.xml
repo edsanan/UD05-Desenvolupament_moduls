@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_library_author_list" model="ir.ui.view">
+        <field name="name">library.author.list</field>
+        <field name="model">library.author</field>
+        <field name="arch" type="xml">
+            <list string="Autores">
+                <field name="name"/>
+                <field name="nationality"/>
+                <field name="birth_date"/>
+                <field name="book_count" string="Libros en Catálogo"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_library_author_form" model="ir.ui.view">
+        <field name="name">library.author.form</field>
+        <field name="model">library.author</field>
+        <field name="arch" type="xml">
+            <form string="Autor">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Nombre del Autor"/>
+                        <h1>
+                            <field name="name" placeholder="Ej. Gabriel García Márquez"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="nationality"/>
+                            <field name="birth_date"/>
+                        </group>
+                        <group>
+                            <field name="book_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Biografía" name="biography">
+                            <field name="biography" placeholder="Reseña biográfica..."/>
+                        </page>
+                        <page string="Obras en Catálogo" name="books">
+                            <field name="book_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="isbn"/>
+                                    <field name="genre"/>
+                                    <field name="list_price"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_library_author" model="ir.actions.act_window">
+        <field name="name">Autores</field>
+        <field name="res_model">library.author</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

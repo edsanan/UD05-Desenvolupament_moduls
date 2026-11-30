@@ -1,20 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Menú raíz principal de la aplicación en la barra superior -->
+    <!-- 1. Menú Raíz Principal -->
     <menuitem id="menu_library_root" 
               name="GestiLibro" 
               sequence="10"/>
 
-    <!-- Menú de segundo nivel: Catálogo -->
+    <!-- 2. Menú Catálogo -->
     <menuitem id="menu_library_catalog" 
               name="Catálogo" 
               parent="menu_library_root" 
               sequence="10"/>
 
-    <!-- Menú de acción final: Libros -->
     <menuitem id="menu_library_books" 
               name="Libros" 
               parent="menu_library_catalog" 
               action="action_library_book" 
+              sequence="10"/>
+
+    <menuitem id="menu_library_authors" 
+              name="Autores" 
+              parent="menu_library_catalog" 
+              action="action_library_author" 
+              sequence="20"/>
+
+    <menuitem id="menu_library_publishers" 
+              name="Editoriales" 
+              parent="menu_library_catalog" 
+              action="action_library_publisher" 
+              sequence="30"/>
+
+    <!-- 3. Menú Ventas -->
+    <menuitem id="menu_library_sales" 
+              name="Ventas" 
+              parent="menu_library_root" 
+              sequence="20"/>
+
+    <menuitem id="menu_library_orders" 
+              name="Pedidos de Venta" 
+              parent="menu_library_sales" 
+              action="action_library_order" 
+              sequence="10"/>
+
+    <!-- 4. Menú Tiendas y Stock -->
+    <menuitem id="menu_library_stores_menu" 
+              name="Tiendas y Stock" 
+              parent="menu_library_root" 
+              sequence="30"/>
+
+    <menuitem id="menu_library_stores" 
+              name="Tiendas" 
+              parent="menu_library_stores_menu" 
+              action="action_library_store" 
               sequence="10"/>
 </odoo>
