@@ -85,6 +85,7 @@ publisher_id = fields.Many2one(
 ```
 
 Atributos esenciales de `Many2one`:
+
 - `comodel_name`: Nombre técnico del modelo de destino (`library.publisher`).
 - `ondelete`: Política de integridad referencial si se intenta borrar la editorial:
     - `'restrict'` *(Recomendado para datos maestros)*: Bloquea el borrado de la editorial si tiene libros vinculados.
@@ -204,11 +205,13 @@ En Odoo 18, para permitir al usuario añadir o editar líneas directamente sobre
 Un campo calculado es un campo cuyo valor se obtiene mediante una función de Python en lugar de escribirse manualmente.
 
 #### Reglas de oro de los métodos `@api.depends`:
+
 1. **Siempre iterar sobre `self`:** En el ORM de Odoo, `self` es un conjunto de registros (*recordset*), nunca un registro individual. El método debe procesar cada registro dentro de un bucle `for record in self:`.
 2. **Asignación obligatoria:** Todo registro debe recibir un valor para el campo calculado, incluso en casos vacíos (ej. `0.0` o `False`).
 3. **Declarar todas las dependencias:** Si el cálculo depende de campos relacionales, se utiliza la notación de punto (ej. `order_line_ids.price_subtotal`).
 
 #### Persistencia: `store=True` frente a Virtual
+
 - **`store=False` (por defecto):** El campo no se almacena en PostgreSQL. Se recalcula al vuelo cada vez que se lee en pantalla. **Desventaja:** No se puede buscar ni ordenar por él de forma eficiente.
 - **`store=True`:** El valor se guarda en una columna física de PostgreSQL. Solo se recalcula cuando alguno de los campos declarados en `@api.depends(...)` sufre una modificación. Permite búsquedas y ordenación inmediata.
 
@@ -403,6 +406,7 @@ _sql_constraints = [
 ```
 
 Ventajas:
+
 - Máxima eficiencia: las ejecuta directamente PostgreSQL en milisegundos.
 - Atomicidad: impiden duplicados incluso ante accesos concurrentes de múltiples usuarios a la vez.
 
@@ -451,6 +455,7 @@ docker exec -it gestilibro_db psql -U odoo -d moduls_developer -c "\dt library_*
 ```
 
 Deberás ver listadas todas las tablas del sistema:
+
 - `library_book`
 - `library_author`
 - `library_publisher`
@@ -479,6 +484,7 @@ Consolida la lógica aprendida con estos desafíos avanzados:
 
 1. **Descuento de Cortesía en Pedidos:** Añade a `library.order.line` un campo `discount` de tipo `Float` (porcentaje de descuento entre 0 y 100). Modifica el cálculo de `price_subtotal` para que aplique el descuento:  
    `subtotal = cantidad * precio_unidad * (1.0 - (descuento / 100.0))`.
+
 2. **Restricción de Descuento Máximo:** Añade una validación con `@api.constrains('discount')` en `library.order.line` para que ningún vendedor pueda aplicar un descuento superior al 30% en un libro.
 3. **Restauración de Stock al Cancelar:** En `library.order`, comprueba que si un pedido en estado *"Confirmado"* pasa a *"Cancelado"* mediante el botón `action_cancel()`, el stock devuelto se reincorpore a la tienda correspondiente.
 
@@ -499,6 +505,7 @@ Consolida la lógica aprendida con estos desafíos avanzados:
                if line.discount < 0 or line.discount > 30.0:
                    raise ValidationError('El descuento permitido debe estar comprendido entre el 0% y el 30%.')
        ```
+    
     2. En `views/library_order_views.xml`, añade la columna dentro de `<list editable="bottom">`:
        ```xml
        <field name="discount"/>

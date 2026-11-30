@@ -136,6 +136,7 @@ Y en la vista XML se vincula mediante las opciones del widget:
 Los **Stat Buttons** (o *Smart Buttons*) son botones situados en la esquina superior derecha del formulario (dentro de un contenedor `<div class="oe_button_box" name="button_box">`).
 
 Tienen dos funciones esenciales:
+
 - **Mostrar una métrica resumen:** número de ventas acumuladas, número de libros, facturas asociadas, etc.
 - **Actuar como enlace contextual:** al hacer clic, abren la lista de registros vinculados aplicando un filtro automático para mostrar únicamente los que pertenecen a la ficha actual.
 
@@ -242,6 +243,7 @@ La vista **Kanban** organiza la información en tarjetas visuales distribuidas e
 #### Sintaxis Oficial de Kanban en Odoo 18
 
 En Odoo 18 se utiliza la arquitectura moderna de plantillas QWeb:
+
 - La tarjeta principal se define con `<t t-name="card">` (en lugar de la etiqueta obsoleta `kanban-box` de Odoo 16 e inferiores).
 - Se divide semánticamente en `<aside>` (para la imagen de portada) y `<main>` (para el contenido textual).
 - Se incorpora la barra interactiva `<progressbar>`.
@@ -358,6 +360,7 @@ docker exec -it gestilibro_odoo18 odoo -d moduls_developer --db_host=db --db_use
 ```
 
 Comprobación en el navegador:
+
 1. Accede a `http://localhost:8069` en modo desarrollador (`?debug=1`).
 2. Entra en **GestiLibro → Libros**.
 3. En la esquina superior derecha verás los tres selectores de vista: **Kanban**, **Lista** y **Formulario**.
@@ -395,6 +398,7 @@ Aplica los conocimientos de UX y vistas avanzadas resolviendo los siguientes ret
                name="filter_favorites" 
                domain="[('is_favorite', '=', True)]"/>
        ```
+    
     2. En `models/library_store.py`:
        ```python
        order_ids = fields.One2many(
@@ -434,6 +438,7 @@ Aplica los conocimientos de UX y vistas avanzadas resolviendo los siguientes ret
            </button>
        </div>
        ```
+    
     3. En la tarjeta Kanban de libros (`<templates><t t-name="card">`), dentro del contenedor `<main>`:
        ```xml
        <span t-if="record.total_stock.raw_value == 0" class="badge bg-danger ms-2">

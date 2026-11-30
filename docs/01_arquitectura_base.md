@@ -100,6 +100,7 @@ Funcionalidades del módulo:
 ```
 
 #### Elementos clave del Manifiesto:
+
 - `'name'`: Nombre comercial y descriptivo que se muestra en el menú de Aplicaciones.
 - `'version'`: Sigue la convención `<versión_odoo>.<major>.<minor>.<patch>`. Al estar en Odoo 18, comienza estrictamente por `18.0.1.0.0`.
 - `'application': True`: Indica a Odoo que este módulo es una **Aplicación principal** con entidad de negocio propia, lo que permite que aparezca en el filtro principal de *"Aplicaciones"* del panel de administración en lugar de considerarse un módulo técnico secundario.
@@ -215,10 +216,12 @@ class LibraryBook(models.Model):
 ### Paso 4: Análisis Detallado de los Componentes del Modelo
 
 #### 1. Atributos Especiales de Clase
+
 - **`_name = 'library.book'`**: Define el identificador único del modelo dentro del entorno Odoo. El ORM creará automáticamente la tabla `library_book` en la base de datos PostgreSQL.
 - **`_description = 'Libro de la Librería'`**: Nombre legible del modelo para el usuario y el sistema de auditoría. Es un atributo obligatorio en Odoo para evitar advertencias en los registros (*logs*).
 
 #### 2. Tipos de Campos Básicos Utilizados
+
 - **`fields.Char`**: Cadena de texto corta en una sola línea (VARCHAR en SQL). Con el atributo `size=13` limitamos la longitud máxima del ISBN.
 - **`fields.Integer`**: Número entero (INTEGER en SQL). Útil para cantidades sin decimales o años.
 - **`fields.Float`**: Número de punto flotante con soporte para precisión decimal configurable mediante `digits=(10, 2)` (10 dígitos en total, 2 de ellos decimales).

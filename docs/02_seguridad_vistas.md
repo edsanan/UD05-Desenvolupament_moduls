@@ -86,6 +86,7 @@ En Odoo los roles se representan mediante el modelo `res.groups`. Creamos el fic
 ```
 
 #### Explicación de piezas clave:
+
 - `implied_ids`: Permite la herencia de permisos. El grupo `group_library_manager` contiene al grupo `group_library_user` mediante la tupla especial de Odoo `(4, ref('id_externo'))`. Cualquier usuario asignado como Manager heredará automáticamente todos los permisos del Vendedor.
 - `users`: Asignamos directamente los usuarios administradores del sistema (`base.user_admin` y `base.user_root`) al grupo Manager para garantizar que siempre tengamos acceso durante el desarrollo.
 
@@ -352,6 +353,7 @@ Implementamos la vista formulario en `views/library_book_views.xml`:
 ```
 
 #### Novedades de sintaxis en Odoo 18:
+
 - **Adiós a `attrs`:** En versiones previas a Odoo 17 se usaba `attrs="{'invisible': [('state', '=', 'sold_out')]}"`. En Odoo 18 se utilizan expresiones directas de Python:  
   `invisible="state == 'sold_out'"` o `readonly="state != 'available'"`.
 
