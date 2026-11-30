@@ -305,8 +305,8 @@ def _onchange_book_id(self):
 
 !!! example "Reto interactivo para el alumno"
     1. Ve a **GestiLibro → Ventas → Pedidos de Venta** y pulsa en **Nuevo**.
-    2. Selecciona un cliente y una tienda física.
-    3. En la tabla de líneas del pedido, pulsa *"Agregar una línea"* y elige un libro.
+    2. En la sección superior (*Datos del Cliente y Venta*), selecciona un **Cliente** y en el campo **Tienda Física** (justo debajo del cliente) elige una de las tiendas dadas de alta (ej. *"Sucursal Centro"*).
+    3. En la tabla inferior de líneas del pedido (*Líneas del Pedido*), pulsa *"Agregar una línea"* y elige un libro.
     4. **Comprobación:** Observa cómo el campo *Precio Unitario* se completa solo con el precio del libro.
     5. Modifica la cantidad a `3` y observa cómo el subtotal de la línea y el total del pedido se actualizan en tiempo real.
 

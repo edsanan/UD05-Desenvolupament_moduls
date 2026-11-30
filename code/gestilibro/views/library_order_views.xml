@@ -54,8 +54,8 @@
                     </div>
                     <group>
                         <group string="Datos del Cliente y Venta">
-                            <field name="partner_id" readonly="state != 'draft'"/>
-                            <field name="store_id" readonly="state != 'draft'"/>
+                            <field name="partner_id" placeholder="Selecciona un cliente..." readonly="state != 'draft'"/>
+                            <field name="store_id" string="Tienda Física" placeholder="Selecciona una tienda..." readonly="state != 'draft'"/>
                         </group>
                         <group string="Fecha y Registro">
                             <field name="date_order" readonly="state != 'draft'"/>
