@@ -4,12 +4,12 @@
 
 ## 1. Escenario y Objetivo de Negocio
 
-En los bloques anteriores modelamos el libro como una entidad aislada. Sin embargo, en cualquier sistema de gestión empresarial real la información nunca vive en silos independientes:
+En los bloques anteriores modelamos el libro como una entidad aislada. Sin embargo, en cualquier sistema de gestión empresarial real la información nunca vive en silos independientes. En Odoo, las relaciones siempre se nombran desde la perspectiva del modelo actual (`library.book`) hacia el modelo con el que se relaciona:
 
-- Un libro es publicado por una **editorial** (`Many2one`).
-- Puede estar escrito por uno o varios **autores** (`Many2many`).
-- Sus existencias se distribuyen entre distintas **tiendas físicas** a través de un modelo intermedio de inventario (`One2many`).
-- Los clientes compran libros mediante **pedidos de venta**, compuestos por múltiples líneas de pedido (`One2many`).
+- **Muchos libros pertenecen a una única editorial (`Many2one`):** Múltiples registros de libros comparten la misma editorial mediante una clave foránea (`publisher_id`).
+- **Múltiples libros pueden ser escritos por múltiples autores (`Many2many`):** Un libro puede tener varios coautores y un autor puede haber escrito diversas obras del catálogo (`author_ids`), requiriendo una tabla intermedia.
+- **Un mismo libro desglosa sus existencias en varias tiendas (`One2many`):** Para saber cuántos ejemplares hay en cada sucursal física, un único libro se vincula con múltiples registros del modelo intermedio de inventario (`stock_line_ids`).
+- **Varios clientes compran libros mediante pedidos de venta:** Un cliente realiza muchos pedidos (`Many2one` en el pedido), y cada pedido se compone de múltiples líneas de venta (`One2many`).
 
 Además de almacenar relaciones, un ERP debe ejecutar **lógica de negocio automática**:
 
