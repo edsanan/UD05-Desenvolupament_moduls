@@ -8,7 +8,37 @@ class LibraryBook(models.Model):
     """Modelo principal para la gestión de libros en el catálogo."""
     _name = 'library.book'
     _description = 'Libro de la Librería'
-    _order = 'name'
+    _order = 'sequence, priority desc, name, id desc'
+
+    sequence = fields.Integer(
+        string='Secuencia',
+        default=10,
+        help='Permite ordenar manualmente los libros mediante arrastrar y soltar',
+    )
+    priority = fields.Selection(
+        selection=[
+            ('0', 'Normal'),
+            ('1', 'Baja'),
+            ('2', 'Alta'),
+            ('3', 'Destacado'),
+        ],
+        string='Prioridad',
+        default='0',
+    )
+    is_favorite = fields.Boolean(
+        string='Favorito',
+        default=False,
+    )
+    color = fields.Integer(
+        string='Índice de Color',
+        help='Índice numérico de color para la vista Kanban',
+    )
+    currency_id = fields.Many2one(
+        comodel_name='res.currency',
+        string='Moneda',
+        default=lambda self: self.env.company.currency_id,
+        help='Moneda utilizada para los precios y márgenes comerciales',
+    )
 
     name = fields.Char(
         string='Título',
@@ -125,6 +155,16 @@ class LibraryBook(models.Model):
         store=True,
         help='Suma acumulada de ejemplares disponibles en todas las tiendas',
     )
+    order_line_ids = fields.One2many(
+        comodel_name='library.order.line',
+        inverse_name='book_id',
+        string='Líneas de Venta',
+    )
+    order_count = fields.Integer(
+        string='Nº de Ventas',
+        compute='_compute_order_count',
+        help='Número de pedidos en los que se ha vendido este libro',
+    )
 
     # ========================================================
     # RESTRICCIONES SQL (_sql_constraints)
@@ -152,6 +192,11 @@ class LibraryBook(models.Model):
                 book.profit_margin_percent = (margin / book.list_price) * 100.0
             else:
                 book.profit_margin_percent = 0.0
+
+    @api.depends('order_line_ids')
+    def _compute_order_count(self):
+        for book in self:
+            book.order_count = len(book.order_line_ids)
 
     # ========================================================
     # VALIDACIONES PYTHON (@api.constrains)
@@ -187,3 +232,16 @@ class LibraryBook(models.Model):
         """Cambia el estado del libro a Disponible."""
         for book in self:
             book.state = 'available'
+
+    def action_view_orders(self):
+        """Abre la vista de pedidos de venta en los que participa este libro."""
+        self.ensure_one()
+        order_ids = self.order_line_ids.mapped('order_id').ids
+        return {
+            'name': f'Ventas de {self.name}',
+            'type': 'ir.actions.act_window',
+            'res_model': 'library.order',
+            'view_mode': 'list,form',
+            'domain': [('id', 'in', order_ids)],
+            'context': {'create': False},
+        }

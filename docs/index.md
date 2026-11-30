@@ -33,9 +33,9 @@ Los contenidos se articulan en **6 bloques didácticos** que cubren de principio
 | Bloque | Título | Capítulos Odoo 18 | Contenidos Principales |
 | :---: | :--- | :---: | :--- |
 | **01** | [**Arquitectura y Modelo Base**](01_arquitectura_base.md) | Cap. 1, 2 y 3 | Arquitectura multitier, estructura del addon (`__manifest__.py`), modelos ORM y tipos de campos básicos. |
-| **02** | **Seguridad y Primeras Vistas UI** | Cap. 4, 5 y 6 | Grupos (`res.groups`), permisos CSV, acciones de ventana, menús y vistas nativas Odoo 18 (`<list>`, `<form>`, `<search>`). |
-| **03** | **Relaciones ORM y Lógica de Negocio** | Cap. 7, 8, 9 y 10 | Relaciones (`Many2one`, `One2many`, `Many2many`), campos `@api.depends`, disparadores `@api.onchange`, botones y restricciones. |
-| **04** | **Experiencia de Usuario y Kanban** | Cap. 11 y 14 | Widgets modernos de Odoo 18, ordenación (`_order`), stat buttons, plantillas QWeb y diseño de tarjetas Kanban. |
+| **02** | [**Seguridad y Primeras Vistas UI**](02_seguridad_vistas.md) | Cap. 4, 5 y 6 | Grupos (`res.groups`), permisos CSV, acciones de ventana, menús y vistas nativas Odoo 18 (`<list>`, `<form>`, `<search>`). |
+| **03** | [**Relaciones ORM y Lógica de Negocio**](03_relaciones_logica.md) | Cap. 7, 8, 9 y 10 | Relaciones (`Many2one`, `One2many`, `Many2many`), campos `@api.depends`, disparadores `@api.onchange`, botones y restricciones. |
+| **04** | [**Experiencia de Usuario y Kanban**](04_ux_kanban.md) | Cap. 11 y 14 | Widgets modernos de Odoo 18, ordenación (`_order`), stat buttons, plantillas QWeb y diseño de tarjetas Kanban. |
 | **05** | **Herencia y Facturación** | Cap. 12, 13 y 15 | Herencia de modelos y vistas (`<xpath>`), integración contable con `account.move` y buenas prácticas. |
 | **06** | **API REST con Controladores** | Ampliación | Exposición de servicios web externos mediante controladores HTTP/JSON (`@http.route`) para aplicaciones móviles/web. |
 

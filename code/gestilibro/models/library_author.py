@@ -49,3 +49,15 @@ class LibraryAuthor(models.Model):
         for author in self:
             if author.birth_date and author.birth_date > date.today():
                 raise ValidationError('La fecha de nacimiento no puede ser posterior a la fecha actual.')
+
+    def action_view_books(self):
+        """Abre el catálogo de libros filtrado por las obras de este autor."""
+        self.ensure_one()
+        return {
+            'name': f'Libros de {self.name}',
+            'type': 'ir.actions.act_window',
+            'res_model': 'library.book',
+            'view_mode': 'kanban,list,form',
+            'domain': [('id', 'in', self.book_ids.ids)],
+            'context': {'default_author_ids': [(4, self.id)]},
+        }

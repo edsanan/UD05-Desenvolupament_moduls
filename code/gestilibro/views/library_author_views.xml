@@ -19,6 +19,14 @@
         <field name="arch" type="xml">
             <form string="Autor">
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" 
+                                type="object" 
+                                name="action_view_books" 
+                                icon="fa-book">
+                            <field name="book_count" widget="statinfo" string="Libros"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <label for="name" string="Nombre del Autor"/>
                         <h1>
