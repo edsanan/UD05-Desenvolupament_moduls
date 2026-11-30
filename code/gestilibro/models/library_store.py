@@ -28,16 +28,42 @@ class LibraryStore(models.Model):
         inverse_name='store_id',
         string='Existencias en Tienda',
     )
+    order_ids = fields.One2many(
+        comodel_name='library.order',
+        inverse_name='store_id',
+        string='Pedidos Realizados',
+    )
     total_stock_units = fields.Integer(
         string='Unidades Totales en Stock',
         compute='_compute_total_units',
         store=True,
+    )
+    order_count = fields.Integer(
+        string='Nº de Pedidos',
+        compute='_compute_order_count',
     )
 
     @api.depends('stock_line_ids.quantity')
     def _compute_total_units(self):
         for store in self:
             store.total_stock_units = sum(line.quantity for line in store.stock_line_ids)
+
+    @api.depends('order_ids')
+    def _compute_order_count(self):
+        for store in self:
+            store.order_count = len(store.order_ids)
+
+    def action_view_store_orders(self):
+        """Abre los pedidos de venta gestionados en esta tienda."""
+        self.ensure_one()
+        return {
+            'name': f'Pedidos en {self.name}',
+            'type': 'ir.actions.act_window',
+            'res_model': 'library.order',
+            'view_mode': 'list,form',
+            'domain': [('store_id', '=', self.id)],
+            'context': {'default_store_id': self.id},
+        }
 
 
 class LibraryStoreStock(models.Model):

@@ -68,6 +68,7 @@
                                     <field name="book_id"/>
                                     <field name="quantity"/>
                                     <field name="price_unit"/>
+                                    <field name="discount"/>
                                     <field name="price_subtotal"/>
                                 </list>
                             </field>

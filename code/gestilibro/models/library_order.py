@@ -129,6 +129,11 @@ class LibraryOrderLine(models.Model):
         digits=(10, 2),
         required=True,
     )
+    discount = fields.Float(
+        string='% Descuento',
+        default=0.0,
+        help='Porcentaje de descuento comercial aplicado a esta línea (0% a 30%)',
+    )
     price_subtotal = fields.Float(
         string='Subtotal (€)',
         compute='_compute_price_subtotal',
@@ -154,7 +159,14 @@ class LibraryOrderLine(models.Model):
                     }
                 }
 
-    @api.depends('quantity', 'price_unit')
+    @api.depends('quantity', 'price_unit', 'discount')
     def _compute_price_subtotal(self):
         for line in self:
-            line.price_subtotal = line.quantity * line.price_unit
+            base_price = line.quantity * line.price_unit
+            line.price_subtotal = base_price * (1.0 - (line.discount / 100.0))
+
+    @api.constrains('discount')
+    def _check_discount(self):
+        for line in self:
+            if line.discount < 0.0 or line.discount > 30.0:
+                raise ValidationError('El descuento permitido debe estar comprendido entre el 0% y el 30%.')

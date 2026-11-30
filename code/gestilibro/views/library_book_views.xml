@@ -19,6 +19,7 @@
                 <field name="is_favorite"/>
                 <field name="cover_image"/>
                 <field name="color"/>
+                <field name="total_stock"/>
                 <progressbar field="state" colors='{"available": "success", "sold_out": "warning", "discontinued": "danger"}'/>
                 <templates>
                     <t t-name="card" class="row g-0">
@@ -52,11 +53,14 @@
                                 <span class="fw-bold text-primary">
                                     <field name="list_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
                                 </span>
-                                <field name="state" 
-                                       widget="badge" 
-                                       decoration-success="state == 'available'" 
-                                       decoration-warning="state == 'sold_out'" 
-                                       decoration-danger="state == 'discontinued'"/>
+                                <div>
+                                    <span t-if="record.total_stock.raw_value == 0" class="badge bg-danger me-1">¡Sin Stock!</span>
+                                    <field name="state" 
+                                           widget="badge" 
+                                           decoration-success="state == 'available'" 
+                                           decoration-warning="state == 'sold_out'" 
+                                           decoration-danger="state == 'discontinued'"/>
+                                </div>
                             </div>
                         </main>
                     </t>
@@ -220,6 +224,10 @@
                 <filter string="Disponibles" name="filter_available" domain="[('state', '=', 'available')]"/>
                 <filter string="Agotados" name="filter_sold_out" domain="[('state', '=', 'sold_out')]"/>
                 <filter string="Sin Existencias (Stock 0)" name="filter_no_stock" domain="[('total_stock', '=', 0)]"/>
+                <separator/>
+                <filter string="Destacados (Alta Prioridad)" name="filter_priority_high" domain="[('priority', 'in', ('2', '3'))]"/>
+                <filter string="Favoritos" name="filter_favorites" domain="[('is_favorite', '=', True)]"/>
+                <filter string="Libros Extensos (+500 págs)" name="filter_long_books" domain="[('pages', '&gt;', 500)]"/>
                 <separator/>
                 <filter string="Archivados" name="filter_archived" domain="[('active', '=', False)]"/>
 
