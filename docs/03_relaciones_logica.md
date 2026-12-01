@@ -225,7 +225,6 @@ profit_margin = fields.Float(
 profit_margin_percent = fields.Float(
     string='% Margen',
     compute='_compute_profit_margin',
-    digits=(5, 2),
 )
 
 @api.depends('list_price', 'cost_price')
@@ -234,10 +233,13 @@ def _compute_profit_margin(self):
         margin = book.list_price - book.cost_price
         book.profit_margin = margin
         if book.list_price > 0:
-            book.profit_margin_percent = (margin / book.list_price) * 100.0
+            book.profit_margin_percent = margin / book.list_price
         else:
             book.profit_margin_percent = 0.0
 ```
+
+!!! info "Cómo funciona widget='percentage' en Odoo 18"
+    El widget `percentage` de Odoo espera recibir una **proporción entre 0 y 1** (por ejemplo, `0.4521`) y se encarga automáticamente de multiplicarla por 100 y formatearla con dos decimales y el símbolo `%` (`45,21%`). Por ese motivo **no debemos multiplicar por `100.0`** en Python ni truncar el campo con `digits=(5, 2)` (ya que perderíamos los decimales tras la multiplicación).
 
 #### Ejemplo 2: Stock Total Acumulado y Total de Pedido
 ```python

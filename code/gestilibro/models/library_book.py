@@ -83,8 +83,7 @@ class LibraryBook(models.Model):
     profit_margin_percent = fields.Float(
         string='% Margen',
         compute='_compute_profit_margin',
-        digits=(5, 2),
-        help='Porcentaje de rentabilidad sobre el precio de venta',
+        help='Proporción de rentabilidad sobre el precio de venta (0 a 1 para widget="percentage")',
     )
     genre = fields.Selection(
         selection=[
@@ -190,7 +189,7 @@ class LibraryBook(models.Model):
             margin = book.list_price - book.cost_price
             book.profit_margin = margin
             if book.list_price > 0:
-                book.profit_margin_percent = (margin / book.list_price) * 100.0
+                book.profit_margin_percent = margin / book.list_price
             else:
                 book.profit_margin_percent = 0.0
 
