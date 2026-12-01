@@ -107,6 +107,7 @@ class LibraryBook(models.Model):
         string='Estado del Libro',
         default='available',
         required=True,
+        group_expand=True,
     )
     description = fields.Text(
         string='Sinopsis',
@@ -193,10 +194,10 @@ class LibraryBook(models.Model):
             else:
                 book.profit_margin_percent = 0.0
 
-    @api.depends('order_line_ids')
+    @api.depends('order_line_ids.order_id')
     def _compute_order_count(self):
         for book in self:
-            book.order_count = len(book.order_line_ids)
+            book.order_count = len(book.order_line_ids.mapped('order_id'))
 
     # ========================================================
     # VALIDACIONES PYTHON (@api.constrains)
