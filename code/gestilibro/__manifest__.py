@@ -26,6 +26,8 @@ Funcionalidades del módulo:
     'installable': True,
     'depends': [
         'base',
+        'mail',
+        'account',
     ],
     'data': [
         # Seguridad: grupos primero, accesos después
@@ -39,6 +41,7 @@ Funcionalidades del módulo:
         'views/library_publisher_views.xml',
         'views/library_store_views.xml',
         'views/library_order_views.xml',
+        'views/res_partner_views.xml',
         'views/library_menus.xml',
     ],
     'demo': [],

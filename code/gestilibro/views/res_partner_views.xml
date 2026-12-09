@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ======================================================== -->
+    <!-- HERENCIA DE VISTA FORMULARIO DE CONTACTOS (res.partner)  -->
+    <!-- ======================================================== -->
+    <record id="view_partner_form_gestilibro" model="ir.ui.view">
+        <field name="name">res.partner.form.gestilibro</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <!-- 1. Inyectar Stat Button en la botonera superior -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button"
+                        type="object"
+                        name="action_view_library_orders"
+                        icon="fa-book"
+                        invisible="not is_library_member and library_order_count == 0">
+                    <field name="library_order_count" widget="statinfo" string="Pedidos Librería"/>
+                </button>
+            </xpath>
+
+            <!-- 2. Inyectar pestaña propia de GestiLibro en el <notebook> -->
+            <xpath expr="//notebook" position="inside">
+                <page name="gestilibro" string="GestiLibro">
+                    <group>
+                        <group string="Fidelización y Club de Lectores">
+                            <field name="is_library_member" widget="boolean_toggle"/>
+                            <field name="member_code"
+                                   placeholder="Ej. SOC-2026-001"
+                                   invisible="not is_library_member"
+                                   required="is_library_member"/>
+                            <field name="favorite_genre" invisible="not is_library_member"/>
+                        </group>
+                        <group string="Resumen de Compras">
+                            <field name="library_total_spent" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="library_order_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="store_id"/>
+                            <field name="date_order"/>
+                            <field name="amount_total"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ======================================================== -->
+    <!-- HERENCIA DE VISTA DE BÚSQUEDA DE CONTACTOS               -->
+    <!-- ======================================================== -->
+    <record id="view_partner_search_gestilibro" model="ir.ui.view">
+        <field name="name">res.partner.search.gestilibro</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='type_company']" position="after">
+                <separator/>
+                <filter string="Socios GestiLibro"
+                        name="filter_library_members"
+                        domain="[('is_library_member', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
