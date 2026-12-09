@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from markupsafe import Markup
 from odoo import models, fields, api, Command
 from odoo.exceptions import UserError, ValidationError
 
@@ -81,6 +82,14 @@ class LibraryOrder(models.Model):
         for order in self:
             order.amount_total = sum(line.price_subtotal for line in order.order_line_ids)
 
+    @api.onchange('partner_id')
+    def _onchange_partner_id(self):
+        """Aplica el 10% de descuento automático en las líneas si el cliente seleccionado es socio."""
+        if self.partner_id and self.partner_id.is_library_member:
+            for line in self.order_line_ids:
+                if line.discount == 0.0:
+                    line.discount = 10.0
+
     def unlink(self):
         """Sobrescritura CRUD: impide eliminar pedidos confirmados o facturados."""
         for order in self:
@@ -146,7 +155,10 @@ class LibraryOrder(models.Model):
         self.invoice_id = invoice
         self.state = 'invoiced'
         self.message_post(
-            body=f'Se ha generado la factura en borrador <b>{invoice.display_name}</b> por importe de {self.amount_total:.2f} €.'
+            body=Markup(
+                f'Se ha generado la factura en borrador <b>{invoice.display_name}</b> '
+                f'por importe de <b>{self.amount_total:.2f} €</b>.'
+            )
         )
 
         return self.action_view_invoice()

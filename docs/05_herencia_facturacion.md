@@ -335,6 +335,7 @@ Para crear las líneas de factura (`invoice_line_ids`) dentro de una llamada a `
 Añadimos la relación hacia la factura generada y el método `action_create_invoice()` en `code/gestilibro/models/library_order.py`:
 
 ```python title="code/gestilibro/models/library_order.py"
+from markupsafe import Markup
 from odoo import models, fields, api, Command
 from odoo.exceptions import UserError, ValidationError
 
@@ -383,7 +384,10 @@ def action_create_invoice(self):
     self.invoice_id = invoice
     self.state = 'invoiced'
     self.message_post(
-        body=f'Se ha generado la factura en borrador <b>{invoice.display_name}</b> por importe de {self.amount_total:.2f} €.'
+        body=Markup(
+            f'Se ha generado la factura en borrador <b>{invoice.display_name}</b> '
+            f'por importe de <b>{self.amount_total:.2f} €</b>.'
+        )
     )
 
     return self.action_view_invoice()
@@ -436,22 +440,22 @@ En `code/gestilibro/views/library_order_views.xml` añadimos el botón **Generar
 ![Pedido facturado con botón Ver Factura y trazabilidad en Chatter](assets/images/ud05_19_pedido_facturado_chatter.png "Formulario de pedido en estado Facturado mostrando el Smart Button de factura y el historial del Chatter")
 
 !!! tip "Captura requerida: `assets/images/ud05_19_pedido_facturado_chatter.png`"
-    **Qué debe mostrar la imagen:** Formulario de un pedido de venta en estado **Facturado**, con el Smart Button **Ver Factura** arriba a la derecha, el campo **Factura Generada** relleno y el **Chatter** inferior registrando los cambios de estado y la creación de la factura.
+    **Qué debe mostrar la imagen:** Formulario de un pedido de venta en estado **Facturado**, con el Smart Button **Ver Factura** arriba, el campo **Factura Generada** relleno y el panel del **Chatter** (a la derecha del formulario en pantallas anchas, o en la parte inferior en pantallas estrechas) registrando los cambios de estado y la creación de la factura.
 
 ![Factura de cliente generada automáticamente en el módulo de Contabilidad](assets/images/ud05_20_factura_generada_account_move.png "Factura en borrador dentro de account.move con las líneas y descuentos importados desde GestiLibro")
 
 !!! tip "Captura requerida: `assets/images/ud05_20_factura_generada_account_move.png`"
-    **Qué debe mostrar la imagen:** Factura de cliente oficial (`account.move`) recién generada desde GestiLibro mostrando el cliente, el documento origen (`PED/2026/...`), las líneas de libros, el descuento del 10% y el importe total.
+    **Qué debe mostrar la imagen:** Factura de cliente oficial (`account.move`) recién generada desde GestiLibro mostrando el cliente socio, las líneas de libros, el descuento del 10% (activando la columna opcional *Desc.%*) y el importe total.
 
 ---
 
 ### ✍️ Tu turno: Ejercicio Guiado 5.3 (Ciclo Completo de Venta a Facturación)
 
 !!! example "Reto interactivo para el alumno"
-    1. Ve a **GestiLibro → Ventas → Pedidos de Venta** y crea un pedido con stock disponible para tu cliente socio.
-    2. Pulsa **Confirmar Pedido**: comprueba en el **Chatter** inferior cómo aparece automáticamente el registro `Presupuesto → Confirmado`.
+    1. Ve a **GestiLibro → Ventas → Pedidos de Venta** y crea un **pedido nuevo** seleccionando el cliente que marcaste y guardaste como **Socio de GestiLibro** en el ejercicio anterior (asegúrate de elegir una tienda física con stock disponible y añadir una línea de libro para comprobar el 10% de descuento).
+    2. Pulsa **Confirmar Pedido**: comprueba en el panel del **Chatter** (ubicado a la derecha del formulario en pantallas anchas, bajo los botones *Enviar mensaje / Registrar una nota / Actividades*) cómo aparece automáticamente el registro `Presupuesto → Confirmado`.
     3. Ahora pulsa el nuevo botón azul **Generar Factura**.
-    4. 👉 **Comprobación práctica (en la factura generada):** Comprueba que Odoo abre directamente la factura en borrador dentro del módulo de **Facturación** con las líneas de los libros, el ISBN y el 10% de descuento.
+    4. 👉 **Comprobación práctica (en la factura generada):** Comprueba que Odoo abre directamente la factura en borrador dentro del módulo de **Facturación** con las líneas de los libros, el ISBN y el importe con el 10% aplicado. *(Nota: en la tabla de líneas de factura de Odoo 18 la columna **Desc.%** viene oculta por defecto con `optional="hide"`; pulsa el icono de selector de columnas en la esquina superior derecha de la tabla de líneas y marca **Desc.%** para verla explícitamente).*
     5. Pulsa **Confirmar** dentro de la factura para contabilizarla (recibirá su número oficial, ej. `INV/2026/00001`).
     6. Vuelve a tu pedido en **GestiLibro → Ventas → Pedidos de Venta**: ¿ha cambiado el badge **Estado de Factura** a **Publicado**? ¿Aparece el gasto total actualizado en la pestaña **GestiLibro** de la ficha del cliente en Contactos?
 
@@ -498,6 +502,7 @@ docker exec -it gestilibro_db psql -U odoo -d moduls_developer -c "\d res_partne
 | **`KeyError: 'account.move'`** | Olvidaste añadir `'account'` en la lista `'depends'` de `__manifest__.py` (o el módulo `account` no está instalado). | Añade `'account'` en `'depends'` y actualiza el módulo. |
 | **`Field 'message_ids' does not exist` al añadir `<chatter/>`** | Se colocó `<chatter/>` en el XML pero se olvidó añadir `'mail'` en `'depends'` o `_inherit = ['mail.thread', 'mail.activity.mixin']` en el modelo Python. | Declara `'mail'` en `__manifest__.py`, hereda de `mail.thread` en Python y reinicia el contenedor Docker. |
 | **Error al facturar: `No se ha encontrado ningún diario de ventas`** | La compañía activa en Odoo no tiene configurado un plan contable o un diario de tipo *Ventas* (`sale`). | Entra en **Facturación → Configuración → Diarios** y comprueba que existe un diario de tipo *Ventas* (`Facturas de cliente`). |
+| **En el Chatter aparecen literales las etiquetas `<b>...</b>`** | Por seguridad contra XSS, `message_post(body=...)` escapa cadenas `str` normales. | Envuelve el contenido HTML con `from markupsafe import Markup` y pasa `body=Markup(...)`. |
 | **El registro no se borra al sobrescribir `unlink()`** | Faltó escribir `return super().unlink()` al final del método sobrescrito. | Asegúrate de delegar siempre la ejecución al método padre con `return super().unlink()`. |
 
 ---
