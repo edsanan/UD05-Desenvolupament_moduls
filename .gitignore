@@ -1,6 +1,5 @@
-# Directorios de compilación de MkDocs
+# Directorio de compilación de MkDocs
 site/
-site-ghpages/
 
 # Secretos y claves locales
 clau_API.txt

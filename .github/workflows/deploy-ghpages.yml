@@ -1,4 +1,4 @@
-name: Deploy MkDocs (shadcn) to GitHub Pages
+name: Deploy MkDocs (Material) to GitHub Pages
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - 'docs/**'
-      - 'mkdocs-ghpages.yml'
+      - 'mkdocs.yml'
       - '.github/workflows/deploy-ghpages.yml'
   workflow_dispatch:
 
@@ -31,16 +31,16 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install MkDocs and mkdocs-shadcn
+      - name: Install MkDocs and Material for MkDocs
         run: |
           pip install --upgrade pip
-          pip install "mkdocs<2" mkdocs-shadcn pymdown-extensions
+          pip install "mkdocs<2" mkdocs-material
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Build site with mkdocs-shadcn
-        run: mkdocs build -f mkdocs-ghpages.yml --strict
+      - name: Build site with Material for MkDocs
+        run: mkdocs build --strict
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

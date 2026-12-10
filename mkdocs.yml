@@ -1,6 +1,9 @@
 site_name: Sistemas de Gestión Empresarial (SGE)
 site_description: UD 05 - Desarrollo de Módulos en Odoo 18 (GestiLibro)
 site_author: 2º DAM
+site_url: https://edsanan.github.io/UD05-Desenvolupament_moduls/
+repo_url: https://github.com/edsanan/UD05-Desenvolupament_moduls
+repo_name: edsanan/UD05-Desenvolupament_moduls
 
 theme:
   name: material
