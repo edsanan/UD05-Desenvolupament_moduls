@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sesión 8: API Relacional y Consumo desde Apps Externas — Odoo 18</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/white.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="assets/slides.css">
+</head>
+<body>
+<div class="reveal">
+    <div class="slides">
+
+        <!-- 1. Portada -->
+        <section>
+            <span class="tag">Sistemas de Gestión Empresarial (SGE) — 2º DAM</span>
+            <h1>API Relacional y Consumo desde Apps Externas</h1>
+            <h3>Sesión 8 · Bloque 6 (Parte B): Integración con Proyectos DAM (110 min)</h3>
+            <div class="timeline-bar">
+                <div class="timeline-seg"><strong>00–10'</strong>Repaso CRUD y códigos</div>
+                <div class="timeline-seg"><strong>10–35'</strong>One2many, fetch y Receta 5 pasos</div>
+                <div class="timeline-seg"><strong>35–100'</strong>Lab Pedidos + Cliente externo</div>
+                <div class="timeline-seg"><strong>100–110'</strong>Cierre de la UD 05</div>
+            </div>
+            <aside class="notes">
+                Última sesión de la unidad. Hoy cerramos el círculo conectando lógica compleja de Odoo (pedidos One2many + confirmación + facturación) con clientes externos reales (JS fetch, Postman, Android/Flutter) y entregando la receta reutilizable para su proyecto de la otra asignatura.
+            </aside>
+        </section>
+
+        <!-- 2. Relaciones One2many y Acciones de Negocio -->
+        <section>
+            <h2>1. Crear Registros Padre-Hijo y Lanzar Acciones vía REST <span class="time-pill">8 min</span></h2>
+            <div class="cols cols-top">
+                <div class="col">
+                    <pre><code class="language-json">// POST /api/v1/orders
+{
+  "partner_id": 10,
+  "store_id": 1,
+  "lines": [
+    {"book_id": 1, "quantity": 2},
+    {"book_id": 2, "quantity": 1}
+  ]
+}</code></pre>
+                    <div class="card card-accent">
+                        En el servidor convertimos cada ítem de <code>lines</code> con <code>Command.create({...})</code> y aplicamos el 10% de descuento automático si <code>partner.is_library_member</code>.
+                    </div>
+                </div>
+                <div class="col">
+                    <pre><code class="language-python">@http.route('/api/v1/orders/&lt;int:order_id&gt;/confirm',
+            type='http', auth='bearer',
+            methods=['POST'], csrf=False, cors='*')
+def confirm_order(self, order_id, **kwargs):
+    order = request.env['library.order'].browse(order_id)
+    if not order.exists():
+        return self._json_error('No existe.', 404)
+    order.action_confirm()  # Descuenta stock real
+    return self._json_ok(self._serialize_order(order))</code></pre>
+                    <p style="font-size: 0.74em;">Si falta stock, <code>ValidationError</code> se captura y devuelve <code>400 Bad Request</code> con el mensaje exacto.</p>
+                </div>
+            </div>
+            <aside class="notes">
+                Resaltar que toda la lógica de negocio que escribimos en el Bloque 3 y 5 (descuento de stock, validaciones, generación de facturas) se reutiliza intacta desde la API REST sin duplicar código.
+            </aside>
+        </section>
+
+        <!-- 3. Consumo desde Frontend Web / Móvil -->
+        <section>
+            <h2>2. Consumo desde Apps Externas (JS <code>fetch</code>, Android, Postman) <span class="time-pill">9 min</span></h2>
+            <div class="cols cols-top">
+                <div class="col-wide">
+                    <pre><code class="language-javascript">const headers = {
+  "Authorization": `Bearer ${API_KEY}`,
+  "Content-Type": "application/json",
+};
+
+// CREATE (React / Angular / Vue / JS puro)
+async function createBook(payload) {
+  const res = await fetch("http://localhost:8069/api/v1/books", {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error?.message);
+  return json.data;
+}</code></pre>
+                </div>
+                <div class="col">
+                    <div class="card">
+                        <strong>Postman / Thunder Client:</strong><br>
+                        Auth → <em>Bearer Token</em><br>
+                        Body → <em>raw → JSON</em>
+                    </div>
+                    <div class="card card-warning">
+                        <strong>📱 Android Emulator (Retrofit / Flutter):</strong><br>
+                        No uses <code>localhost</code>.<br>
+                        Usa <code>http://10.0.2.2:8069/api/v1/...</code>
+                    </div>
+                </div>
+            </div>
+            <aside class="notes">
+                El detalle de 10.0.2.2 en el emulador de Android les ahorra horas de frustración en PMDM. Mencionar también que en dispositivo físico deben usar la IP local del PC (ej. 192.168.1.X:8069) en la misma Wi-Fi.
+            </aside>
+        </section>
+
+        <!-- 4. Receta Reutilizable en 5 Pasos -->
+        <section>
+            <h2>3. Receta en 5 Pasos para Tu Proyecto de Otra Asignatura <span class="time-pill">8 min</span></h2>
+            <div class="card">
+                <ol style="margin: 0; padding-left: 20px;">
+                    <li><strong>Estructura:</strong> Carpeta <code>controllers/</code> importada en <code>__init__.py</code> raíz (reiniciar Docker siempre).</li>
+                    <li><strong>2 rutas por entidad</strong> con <code>type='http'</code>, <code>auth='bearer'</code>, <code>csrf=False</code>, <code>cors='*'</code>, <code>save_session=False</code>:
+                        <code>/api/v1/&lt;recurso&gt;</code> (<code>GET, POST</code>) y <code>/api/v1/&lt;recurso&gt;/&lt;int:id&gt;</code> (<code>GET, PUT, PATCH, DELETE</code>).</li>
+                    <li><strong>Serializador limpio:</strong> fechas con <code>.isoformat()</code>, vacíos a <code>None</code>, relaciones como objetos/listas.</li>
+                    <li><strong>Whitelist + <code>Command</code>:</strong> filtrar campos de entrada y usar <code>Command.set()</code> / <code>Command.create()</code>.</li>
+                    <li><strong>Errores + Rollback:</strong> <code>400</code> (Validation/UserError), <code>403</code> (AccessError), <code>404</code> (no existe), <code>409</code> (IntegrityError) + <code>request.env.cr.rollback()</code>.</li>
+                </ol>
+            </div>
+            <div class="img-container" style="margin-top: 10px;">
+                <img src="../docs/assets/images/ud05_24_errores_401_403_409_api.png" alt="Errores controlados 401 403 409" style="max-height: 155px;">
+            </div>
+            <aside class="notes">
+                Esta diapositiva es la "chuleta de oro" para el proyecto interdisciplinar. Invitar a los alumnos a tomarla como checklist al diseñar la API de su propio módulo.
+            </aside>
+        </section>
+
+        <!-- 5. Micro-Reto -->
+        <section>
+            <h2>4. Micro-Reto de Pizarra <span class="time-pill">5 min</span></h2>
+            <div class="card card-danger">
+                <h3 style="color: var(--dam-warning); margin-top: 0;">⚡ Dos Preguntas de Despliegue Real</h3>
+                <ol>
+                    <li>Un alumno conecta su app Android en el emulador contra <code>http://localhost:8069/api/v1/books</code> y recibe <em>Connection Refused</em>. ¿Qué URL debe usar?</li>
+                    <li>Otro alumno tiene <strong>dos bases de datos</strong> en su servidor Odoo y al llamar a <code>/api/v1/books</code> recibe <code>404 Not Found</code> aunque el controlador funciona bien. ¿Cómo lo resuelve?</li>
+                </ol>
+            </div>
+            <aside class="notes">
+                SOLUCIÓN MICRO-RETO:
+                1) En el emulador de Android, localhost es el propio emulador; debe apuntar a http://10.0.2.2:8069/api/v1/books.
+                2) Arrancar Odoo con --db-filter=^nombre_de_su_bd$ (o definir dbfilter en odoo.conf) para que las peticiones REST se enruten automáticamente a esa base de datos.
+            </aside>
+        </section>
+
+        <!-- 6. Manos a la Obra -->
+        <section>
+            <h2>5. ¡Manos a la Obra! Laboratorio Final y Puente a Proyecto <span class="time-pill">65 min</span></h2>
+            <div class="card card-action">
+                <h3 style="color: var(--dam-success); margin-top: 0;">🛠️ Práctica en el Puesto (Bloque 6 — Parte B)</h3>
+                <ol>
+                    <li><strong>Ejercicio Guiado 6.2:</strong> Crea un pedido con líneas vía <code>POST /api/v1/orders</code> y confírmalo vía <code>POST /api/v1/orders/&lt;ID&gt;/confirm</code>. Comprueba en Odoo que el stock ha bajado.</li>
+                    <li><strong>Mini-Retos de ampliación:</strong> Prueba/implementa <code>GET/POST /api/v1/authors</code>, <code>POST /api/v1/orders/&lt;ID&gt;/invoice</code> (facturación remota en <code>account.move</code>) y el filtro <code>?min_price=15&amp;max_price=50</code>.</li>
+                    <li><strong>Prueba de cliente real:</strong> Configura una colección en <strong>Postman / Thunder Client</strong> (o un pequeño HTML+JS con <code>fetch</code>) consumiendo y creando registros sobre tu Odoo 18 local.</li>
+                </ol>
+            </div>
+            <p class="footer-hint"><strong>Cierre de la UD 05 (100–110'):</strong> ¡Enhorabuena! Habéis construido un módulo completo de Odoo 18 con seguridad, ORM, Kanban, facturación real y API REST.</p>
+            <aside class="notes">
+                Dedicar los últimos 20 minutos del laboratorio a resolver dudas concretas sobre el diseño de modelos y endpoints que van a necesitar en el proyecto de la otra asignatura.
+            </aside>
+        </section>
+
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/notes/notes.min.js"></script>
+<script>
+    Reveal.initialize({ hash: true, slideNumber: 'c/t', transition: 'slide', controls: true, progress: true, center: true, plugins: [ RevealHighlight, RevealNotes ] });
+</script>
+</body>
+</html>

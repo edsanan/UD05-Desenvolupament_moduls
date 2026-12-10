@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sesión 2: Seguridad, Menús y Primeras Vistas UI — Odoo 18</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/white.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="assets/slides.css">
+</head>
+<body>
+<div class="reveal">
+    <div class="slides">
+
+        <!-- 1. Portada -->
+        <section>
+            <span class="tag">Sistemas de Gestión Empresarial (SGE) — 2º DAM</span>
+            <h1>Seguridad, Menús y Primeras Vistas UI</h1>
+            <h3>Sesión 2 · Bloque 2: Permisos y Vistas Nativas Odoo 18 (110 min)</h3>
+            <div class="timeline-bar">
+                <div class="timeline-seg"><strong>00–10'</strong>Repaso + por qué no hay menú</div>
+                <div class="timeline-seg"><strong>10–40'</strong>Seguridad + Vistas + Reto</div>
+                <div class="timeline-seg"><strong>40–100'</strong>Lab UI y prueba de roles</div>
+                <div class="timeline-seg"><strong>100–110'</strong>Cierre y depuración</div>
+            </div>
+            <aside class="notes">
+                Arrancar preguntando: "¿Por qué tras instalar GestiLibro en la Sesión 1 no nos aparecía ningún icono en el menú principal de Odoo?" Respuesta: por diseño seguro por defecto (deny by default), Odoo oculta todo menú cuya acción apunte a un modelo sin permisos de lectura en ir.model.access.csv.
+            </aside>
+        </section>
+
+        <!-- 2. Seguridad y Matriz CSV -->
+        <section>
+            <h2>1. Roles (<code>res.groups</code>) y Permisos (<code>ir.model.access.csv</code>) <span class="time-pill">10 min</span></h2>
+            <div class="card">
+                <strong>Principio Deny by Default:</strong> Sin fila en <code>ir.model.access.csv</code>, ningún usuario (salvo superusuario técnico) puede ver ni abrir el modelo.
+            </div>
+            <pre><code class="language-text">id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_library_book_user,library.book.user,model_library_book,group_library_user,1,1,1,0
+access_library_book_manager,library.book.manager,model_library_book,group_library_manager,1,1,1,1</code></pre>
+            <div class="cols">
+                <div class="col">
+                    <ul>
+                        <li><strong>Vendedor (<code>group_library_user</code>):</strong> Lee, edita y crea (<code>1,1,1,0</code>), pero <strong>NO puede borrar</strong>.</li>
+                        <li><strong>Manager (<code>group_library_manager</code>):</strong> Hereda del vendedor vía <code>implied_ids</code> y añade <code>perm_unlink=1</code>.</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <div class="card card-accent">
+                        <strong>Regla de oro del ID de modelo:</strong><br>
+                        <code>library.book</code> → <code>model_library_book</code><br>
+                        <em>(prefijo <code>model_</code> + puntos por <code>_</code>)</em>
+                    </div>
+                </div>
+            </div>
+            <aside class="notes">
+                Advertir sobre no dejar espacios alrededor de las comas en el CSV y cargar res_groups.xml SIEMPRE antes que ir.model.access.csv en __manifest__.py.
+            </aside>
+        </section>
+
+        <!-- 3. Acciones y Menús -->
+        <section>
+            <h2>2. Cadena de Navegación: Menú → Acción → Vista <span class="time-pill">5 min</span></h2>
+            <div class="cols">
+                <div class="col">
+                    <pre><code class="language-xml">&lt;record id="action_library_book" model="ir.actions.act_window"&gt;
+    &lt;field name="name"&gt;Catálogo de Libros&lt;/field&gt;
+    &lt;field name="res_model"&gt;library.book&lt;/field&gt;
+    &lt;field name="view_mode"&gt;list,form&lt;/field&gt;
+&lt;/record&gt;
+
+&lt;menuitem id="menu_library_root" name="GestiLibro" sequence="10"/&gt;
+&lt;menuitem id="menu_library_catalog" name="Catálogo"
+          parent="menu_library_root" sequence="10"/&gt;
+&lt;menuitem id="menu_library_books" name="Libros"
+          parent="menu_library_catalog"
+          action="action_library_book" sequence="10"/&gt;</code></pre>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_04_menu_gestilibro.png" alt="Menú de GestiLibro">
+                    <p class="img-caption">Jerarquía de 3 niveles: Raíz → Submenú → Elemento con Acción</p>
+                </div>
+            </div>
+            <aside class="notes">
+                Señalar que en Odoo 18 el view_mode es "list,form" y NUNCA "tree,form". Recordar el orden estricto en __manifest__.py: seguridad -> vistas/acciones -> menús.
+            </aside>
+        </section>
+
+        <!-- 4. Novedades Odoo 18 en Vistas -->
+        <section>
+            <h2>3. Vistas Nativas Odoo 18: <code>&lt;list&gt;</code>, <code>&lt;form&gt;</code> y <code>&lt;search&gt;</code> <span class="time-pill">10 min</span></h2>
+            <table class="sge-table">
+                <thead>
+                    <tr><th>Elemento</th><th>Sintaxis Obsoleta (≤ Odoo 16)</th><th>Sintaxis Obligatoria Odoo 18</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Vista tabular</strong></td><td><code>&lt;tree&gt;...&lt;/tree&gt;</code></td><td><code>&lt;list&gt;...&lt;/list&gt;</code></td></tr>
+                    <tr><td><strong>Condicionales</strong></td><td><code>attrs="{'invisible': [('state','=','sold_out')]}"</code></td><td><code>invisible="state == 'sold_out'"</code></td></tr>
+                    <tr><td><strong>Decoradores</strong></td><td><code>decoration-danger="state == 'sold_out'"</code></td><td>Igual + <code>decoration-info="list_price &amp;gt; 40"</code></td></tr>
+                    <tr><td><strong>Seguridad en vista</strong></td><td><code>groups="modulo.xml_id"</code></td><td><code>groups="library.group_library_manager"</code></td></tr>
+                </tbody>
+            </table>
+            <div class="cols" style="margin-top: 14px;">
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_05_vista_lista_libros.png" alt="Vista lista de libros" style="max-height: 230px;">
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_06_vista_formulario_libro.png" alt="Vista formulario de libro" style="max-height: 230px;">
+                </div>
+            </div>
+            <aside class="notes">
+                Destacar que en XML el signo mayor que (>) dentro de atributos debe escaparse como &gt; (ej. list_price &gt; 40). Mostrar cómo <notebook><page groups="library.group_library_manager"> oculta la pestaña de Observaciones Internas a los vendedores.
+            </aside>
+        </section>
+
+        <!-- 5. Vista Search -->
+        <section>
+            <h2>4. Filtros y Agrupaciones en <code>&lt;search&gt;</code> <span class="time-pill">5 min</span></h2>
+            <div class="cols">
+                <div class="col">
+                    <pre><code class="language-xml">&lt;search string="Buscar Libros"&gt;
+    &lt;field name="name"/&gt;
+    &lt;field name="isbn"/&gt;
+    &lt;filter string="Disponibles" name="filter_available"
+            domain="[('state', '=', 'available')]"/&gt;
+    &lt;filter string="Libros Extensos (+500 págs)"
+            name="filter_long_books"
+            domain="[('pages', '&amp;gt;', 500)]"/&gt;
+    &lt;group expand="0" string="Agrupar por"&gt;
+        &lt;filter string="Género" name="group_by_genre"
+                context="{'group_by': 'genre'}"/&gt;
+    &lt;/group&gt;
+&lt;/search&gt;</code></pre>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_07_filtros_agrupaciones_search.png" alt="Filtros y agrupaciones search">
+                    <p class="img-caption">Barra de búsqueda con filtros rápidos y agrupaciones por género/estado</p>
+                </div>
+            </div>
+            <aside class="notes">
+                Explicar que un filtro usa domain (cláusula WHERE en SQL) y una agrupación usa context={'group_by': 'campo'} (cláusula GROUP BY).
+            </aside>
+        </section>
+
+        <!-- 6. Micro-Reto -->
+        <section>
+            <h2>5. Micro-Reto de Pizarra <span class="time-pill">5 min</span></h2>
+            <div class="card card-danger">
+                <h3 style="color: var(--dam-warning); margin-top: 0;">⚡ Error al Actualizar el Módulo</h3>
+                <p>Al ejecutar <code>-u library</code>, Odoo lanza:<br>
+                <code>ParseError: External ID not found in the system: library.action_library_book</code></p>
+                <p><strong>¿Qué ha fallado en <code>__manifest__.py</code> y cómo se soluciona?</strong></p>
+            </div>
+            <p class="footer-hint">Además: si quiero ocultar una pestaña al Vendedor, ¿escribo <code>groups="gestilibro.group_library_manager"</code> o <code>groups="library.group_library_manager"</code>?</p>
+            <aside class="notes">
+                SOLUCIÓN MICRO-RETO:
+                1) En la lista 'data' de __manifest__.py, library_menus.xml está declarado ANTES que library_book_views.xml. Odoo lee los ficheros en orden secuencial estricto.
+                2) Debe usarse "library.group_library_manager" porque el identificador técnico del addon es el nombre de la carpeta (library).
+            </aside>
+        </section>
+
+        <!-- 7. Manos a la Obra -->
+        <section>
+            <h2>6. ¡Manos a la Obra! Laboratorio Guiado <span class="time-pill">60 min</span></h2>
+            <div class="card card-action">
+                <h3 style="color: var(--dam-success); margin-top: 0;">🛠️ Práctica en el Puesto (Bloque 2)</h3>
+                <ol>
+                    <li>Crea <code>security/res_groups.xml</code> e <code>ir.model.access.csv</code> y registra ambos en <code>__manifest__.py</code>.</li>
+                    <li>Implementa <code>views/library_book_views.xml</code> (<code>&lt;list&gt;</code>, <code>&lt;form&gt;</code>, <code>&lt;search&gt;</code>) y <code>views/library_menus.xml</code>.</li>
+                    <li>Crea 3 libros de prueba (uno con precio &gt; 40 € para verificar el azul de <code>decoration-info</code> y el sumatorio <code>sum="Total PVP"</code>).</li>
+                    <li><strong>Prueba real de seguridad:</strong> Crea el usuario <em>"Vendedor Prueba"</em> con rol Vendedor, abre ventana de incógnito y confirma que <strong>NO ve</strong> la pestaña <em>Observaciones Internas</em> y <strong>NO puede suprimir</strong> libros.</li>
+                </ol>
+            </div>
+            <p class="footer-hint"><strong>Hito de cierre (100–110'):</strong> Captura de lista con colores + verificación de permisos en incógnito.</p>
+            <aside class="notes">
+                Comprobar que ningún alumno sigue usando <tree> o attrs. Al cerrar, recordar los mini-retos: filtro de +500 págs y agrupación por estado.
+            </aside>
+        </section>
+
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/notes/notes.min.js"></script>
+<script>
+    Reveal.initialize({ hash: true, slideNumber: 'c/t', transition: 'slide', controls: true, progress: true, center: true, plugins: [ RevealHighlight, RevealNotes ] });
+</script>
+</body>
+</html>

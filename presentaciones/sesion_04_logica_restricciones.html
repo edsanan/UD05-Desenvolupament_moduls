@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sesión 4: Lógica de Negocio, Botones y Restricciones — Odoo 18</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/white.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="assets/slides.css">
+</head>
+<body>
+<div class="reveal">
+    <div class="slides">
+
+        <!-- 1. Portada -->
+        <section>
+            <span class="tag">Sistemas de Gestión Empresarial (SGE) — 2º DAM</span>
+            <h1>Lógica de Negocio, Botones y Restricciones</h1>
+            <h3>Sesión 4 · Bloque 3 (Parte B): Automatización del ERP (110 min)</h3>
+            <div class="timeline-bar">
+                <div class="timeline-seg"><strong>00–10'</strong>Repaso de relaciones</div>
+                <div class="timeline-seg"><strong>10–40'</strong>Depends, Onchange, Botones, Constraints</div>
+                <div class="timeline-seg"><strong>40–100'</strong>Lab Pedidos y validaciones</div>
+                <div class="timeline-seg"><strong>100–110'</strong>Cierre y errores típicos</div>
+            </div>
+            <aside class="notes">
+                Segunda mitad del Bloque 3. Pasamos de un mero CRUD de tablas a un ERP inteligente que calcula márgenes, autocompleta precios, descuenta stock real al confirmar ventas y rechaza datos incoherentes.
+            </aside>
+        </section>
+
+        <!-- 2. Campos Calculados -->
+        <section>
+            <h2>1. Campos Calculados (<code>@api.depends</code>) y Persistencia <span class="time-pill">8 min</span></h2>
+            <pre><code class="language-python">@api.depends('list_price', 'cost_price')
+def _compute_profit_margin(self):
+    for book in self:                             # 1. Siempre iterar self
+        margin = book.list_price - book.cost_price
+        book.profit_margin = margin
+        book.profit_margin_percent = (margin / book.list_price) if book.list_price > 0 else 0.0</code></pre>
+            <div class="cols">
+                <div class="col">
+                    <div class="card">
+                        <strong><code>store=False</code> (virtual):</strong> Recalcula al vuelo. No ocupa espacio pero no permite buscar ni ordenar en SQL.
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card card-accent">
+                        <strong><code>store=True</code> (persistido):</strong> Se guarda en PostgreSQL y solo se recalcula si cambia algún campo del <code>@api.depends</code>.
+                    </div>
+                </div>
+            </div>
+            <div class="card card-warning">
+                <strong>⚠️ Truco Odoo 18 con <code>widget="percentage"</code>:</strong> El widget multiplica por 100 automáticamente (<code>0.4521 → 45,21%</code>). ¡No multipliques por <code>100.0</code> en Python ni pongas <code>digits=(5, 2)</code>!
+            </div>
+            <aside class="notes">
+                Recordar las 3 reglas de oro de @api.depends: iterar siempre sobre self, asignar SIEMPRE un valor en todas las ramas del if/else (para evitar ValueError: Compute method failed to assign), y usar notación de punto en relaciones (stock_line_ids.quantity).
+            </aside>
+        </section>
+
+        <!-- 3. Onchange y Pedidos -->
+        <section>
+            <h2>2. Disparadores Reactivos (<code>@api.onchange</code>) <span class="time-pill">7 min</span></h2>
+            <div class="cols">
+                <div class="col-wide">
+                    <pre><code class="language-python">@api.onchange('book_id')
+def _onchange_book_id(self):
+    if self.book_id:
+        self.price_unit = self.book_id.list_price
+        if self.book_id.state == 'sold_out':
+            return {
+                'warning': {
+                    'title': 'Aviso de Stock',
+                    'message': f'"{self.book_id.name}" figura AGOTADO.',
+                }
+            }</code></pre>
+                    <p style="font-size: 0.78em;">Solo actúa en la <strong>interfaz web</strong> mientras el usuario edita. Útil para rellenar valores sugeridos y mostrar avisos no bloqueantes.</p>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_10_campos_calculados_onchange.png" alt="Onchange y subtotales en pedido">
+                    <p class="img-caption">Precio unitario autocompletado y total calculado al instante</p>
+                </div>
+            </div>
+            <aside class="notes">
+                Aclarar que para entrar a pedidos propios deben ir a GestiLibro → Ventas → Pedidos de Venta (NO a la app Ventas nativa de Odoo).
+            </aside>
+        </section>
+
+        <!-- 4. Botones de Acción y Flujo de Estado -->
+        <section>
+            <h2>3. Botones de Acción y Ciclo de Vida de Pedidos <span class="time-pill">8 min</span></h2>
+            <div class="cols">
+                <div class="col-wide">
+                    <pre><code class="language-python">def action_confirm(self):
+    for order in self:
+        if not order.order_line_ids:
+            raise UserError('No se puede confirmar un pedido vacío.')
+        for line in order.order_line_ids:
+            stock = self.env['library.store.stock'].search([
+                ('store_id', '=', order.store_id.id),
+                ('book_id', '=', line.book_id.id),
+            ], limit=1)
+            if not stock or stock.quantity < line.quantity:
+                raise ValidationError('Stock insuficiente en la tienda.')
+            stock.quantity -= line.quantity
+        order.state = 'confirmed'</code></pre>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_11_botones_accion_estados.png" alt="Botones de acción y barra statusbar">
+                    <p class="img-caption">Botones type="object" y barra statusbar en la cabecera &lt;header&gt;</p>
+                </div>
+            </div>
+            <aside class="notes">
+                Mostrar la diferencia entre botón type="object" (llama a un método Python del modelo) y type="action" (lanza una acción XML). Destacar cómo la secuencia ir.sequence genera PED/2026/0001 automáticamente.
+            </aside>
+        </section>
+
+        <!-- 5. Restricciones SQL y Python -->
+        <section>
+            <h2>4. Integridad de Datos: SQL vs Python Constraints <span class="time-pill">7 min</span></h2>
+            <div class="cols">
+                <div class="col-wide">
+                    <pre><code class="language-python"># Nivel PostgreSQL (rápidas y atómicas)
+_sql_constraints = [
+    ('unique_isbn', 'unique(isbn)', 'El ISBN ya existe.'),
+    ('check_price', 'CHECK(list_price >= 0)', 'Precio >= 0.'),
+]
+
+# Nivel Python ORM (lógica compleja o regex)
+@api.constrains('cost_price', 'list_price')
+def _check_prices(self):
+    for book in self:
+        if book.cost_price > book.list_price > 0:
+            raise ValidationError('El coste no puede superar al PVP.')</code></pre>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_12_error_restriccion_validation.png" alt="Modal ValidationError">
+                    <p class="img-caption">Excepción ValidationError bloqueando el guardado y haciendo rollback</p>
+                </div>
+            </div>
+            <aside class="notes">
+                Explicar que una restricción SQL se evalúa a nivel de motor PostgreSQL (imposible de esquivar incluso con concurrencia), mientras que @api.constrains permite validaciones con expresiones regulares (ISBN 10/13 dígitos) o cruces entre modelos.
+            </aside>
+        </section>
+
+        <!-- 6. Micro-Reto -->
+        <section>
+            <h2>5. Micro-Reto de Pizarra <span class="time-pill">5 min</span></h2>
+            <div class="card card-danger">
+                <h3 style="color: var(--dam-warning); margin-top: 0;">⚡ ¿Dónde Pondrías Esta Regla?</h3>
+                <p>Queremos impedir que el descuento de una línea de pedido supere el 30% tanto si el pedido se crea desde la interfaz web como si llega desde una futura <strong>API REST</strong>.</p>
+                <p><strong>¿Usarías <code>@api.onchange('discount')</code> o <code>@api.constrains('discount')</code>? ¿Por qué?</strong></p>
+            </div>
+            <aside class="notes">
+                SOLUCIÓN MICRO-RETO:
+                Siempre @api.constrains('discount') (o un CHECK SQL). El decorador @api.onchange SOLO lo dispara el cliente web OWL; cualquier llamada por código, importación CSV o API REST lo ignoraría completamente.
+            </aside>
+        </section>
+
+        <!-- 7. Manos a la Obra -->
+        <section>
+            <h2>6. ¡Manos a la Obra! Laboratorio Guiado <span class="time-pill">60 min</span></h2>
+            <div class="card card-action">
+                <h3 style="color: var(--dam-success); margin-top: 0;">🛠️ Práctica en el Puesto (Bloque 3 — Parte B)</h3>
+                <ol>
+                    <li>Implementa <code>data/library_sequence_data.xml</code>, <code>models/library_order.py</code> y <code>views/library_order_views.xml</code>.</li>
+                    <li><strong>Ejercicio 3.3:</strong> En <strong>GestiLibro → Ventas → Pedidos de Venta</strong>, crea un pedido y comprueba el autocompletado de precio y los totales en vivo.</li>
+                    <li><strong>Ejercicio 3.4:</strong> Confirma el pedido y verifica que el stock baja en la sucursal; luego intenta confirmar un pedido sin stock suficiente para disparar la excepción.</li>
+                    <li><strong>Mini-Retos:</strong> Añade el campo <code>discount</code> (0–30%) con validación <code>@api.constrains</code> y comprueba que <code>action_cancel()</code> devuelve el stock a la tienda.</li>
+                </ol>
+            </div>
+            <p class="footer-hint"><strong>Hito de cierre (100–110'):</strong> Flujo completo de pedido operativo + validaciones probadas.</p>
+            <aside class="notes">
+                Revisar que en library_book.py nadie multiplique profit_margin_percent por 100 si usa widget="percentage".
+            </aside>
+        </section>
+
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/notes/notes.min.js"></script>
+<script>
+    Reveal.initialize({ hash: true, slideNumber: 'c/t', transition: 'slide', controls: true, progress: true, center: true, plugins: [ RevealHighlight, RevealNotes ] });
+</script>
+</body>
+</html>

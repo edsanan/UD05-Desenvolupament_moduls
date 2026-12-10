@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sesión 3: Relaciones ORM y Stock Multitienda — Odoo 18</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/white.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="assets/slides.css">
+</head>
+<body>
+<div class="reveal">
+    <div class="slides">
+
+        <!-- 1. Portada -->
+        <section>
+            <span class="tag">Sistemas de Gestión Empresarial (SGE) — 2º DAM</span>
+            <h1>Relaciones ORM y Stock Multitienda</h1>
+            <h3>Sesión 3 · Bloque 3 (Parte A): Modelo Relacional en Odoo 18 (110 min)</h3>
+            <div class="timeline-bar">
+                <div class="timeline-seg"><strong>00–10'</strong>De tabla aislada a ERP</div>
+                <div class="timeline-seg"><strong>10–40'</strong>M2O, M2M, O2M + Reto</div>
+                <div class="timeline-seg"><strong>40–100'</strong>Lab Autores, Editoriales y Stock</div>
+                <div class="timeline-seg"><strong>100–110'</strong>Auditoría SQL \dt</div>
+            </div>
+            <aside class="notes">
+                Primera mitad del Bloque 3. Hoy construimos todo el grafo relacional de GestiLibro (autores, editoriales, tiendas físicas y tabla intermedia de stock) antes de programar la lógica reactiva en la Sesión 4.
+            </aside>
+        </section>
+
+        <!-- 2. Regla del punto de vista -->
+        <section>
+            <h2>1. La Regla del Punto de Vista en Odoo <span class="time-pill">10 min</span></h2>
+            <div class="card card-accent">
+                <strong>Regla fundamental:</strong> El nombre del campo relacional (<code>Many2one</code>, <code>One2many</code>, <code>Many2many</code>) <strong>siempre se lee desde el modelo donde declaras el campo hacia el modelo destino</strong>.
+            </div>
+            <table class="sge-table">
+                <thead>
+                    <tr><th>Tipo de Campo</th><th>Perspectiva desde <code>library.book</code></th><th>Traducción en PostgreSQL</th><th>Sufijo</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>Many2one</code></td><td><strong>Muchos libros</strong> → <strong>una editorial</strong></td><td>Columna FK <code>publisher_id INT</code></td><td><code>_id</code></td></tr>
+                    <tr><td><code>Many2many</code></td><td><strong>Muchos libros</strong> ↔ <strong>muchos autores</strong></td><td>Tabla pivote <code>library_book_author_rel</code></td><td><code>_ids</code></td></tr>
+                    <tr><td><code>One2many</code></td><td><strong>Un libro</strong> → <strong>muchas líneas de stock</strong></td><td><em>Virtual</em> (inversa del <code>book_id</code> hijo)</td><td><code>_ids</code></td></tr>
+                </tbody>
+            </table>
+            <aside class="notes">
+                Esta tabla evita la confusión más común del alumnado. Insistir en que One2many NO crea ninguna columna en library_book; requiere obligatoriamente que exista un Many2one (inverse_name='book_id') en el modelo hijo.
+            </aside>
+        </section>
+
+        <!-- 3. Many2one y Many2many -->
+        <section>
+            <h2>2. Editorial (<code>Many2one</code>) y Autores (<code>Many2many</code>) <span class="time-pill">10 min</span></h2>
+            <div class="cols">
+                <div class="col-wide">
+                    <pre><code class="language-python"># En models/library_book.py
+publisher_id = fields.Many2one(
+    comodel_name='library.publisher',
+    string='Editorial',
+    ondelete='restrict',  # Impide borrar editorial si tiene libros
+)
+author_ids = fields.Many2many(
+    comodel_name='library.author',
+    relation='library_book_author_rel',
+    column1='book_id',
+    column2='author_id',
+    string='Autores',
+)</code></pre>
+                    <pre><code class="language-xml">&lt;!-- En views/library_book_views.xml --&gt;
+&lt;field name="publisher_id" options="{'no_create_edit': True}"/&gt;
+&lt;field name="author_ids" widget="many2many_tags"/&gt;</code></pre>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_08_relaciones_many2one_many2many.png" alt="Relaciones M2O y M2M">
+                    <p class="img-caption">Editorial desplegable y autores en formato etiqueta (many2many_tags)</p>
+                </div>
+            </div>
+            <aside class="notes">
+                Repasar las 3 políticas ondelete: 'restrict' (datos maestros), 'cascade' (líneas hijas de un pedido o stock), 'set null' (valor por defecto).
+            </aside>
+        </section>
+
+        <!-- 4. One2many y Modelo Intermedio -->
+        <section>
+            <h2>3. Modelo Intermedio con Atributos: Stock por Tienda <span class="time-pill">10 min</span></h2>
+            <div class="cols">
+                <div class="col-wide">
+                    <p style="font-size: 0.8em;">¿Por qué no usamos un <code>Many2many</code> entre Libro y Tienda? Porque necesitamos guardar atributos en la relación (<code>quantity</code>, <code>min_quantity</code>).</p>
+                    <pre><code class="language-python">class LibraryStoreStock(models.Model):
+    _name = 'library.store.stock'
+    _description = 'Línea de Stock por Tienda'
+
+    store_id = fields.Many2one('library.store', required=True, ondelete='cascade')
+    book_id = fields.Many2one('library.book', required=True, ondelete='cascade')
+    quantity = fields.Integer(string='Cantidad Disponible', default=0)
+    min_quantity = fields.Integer(string='Stock Mínimo', default=5)</code></pre>
+                    <pre><code class="language-xml">&lt;field name="stock_line_ids"&gt;
+    &lt;list editable="bottom" decoration-danger="needs_restock"&gt;
+        &lt;field name="store_id"/&gt; &lt;field name="quantity"/&gt;
+        &lt;field name="min_quantity"/&gt;
+        &lt;field name="needs_restock" widget="boolean_toggle" readonly="1"/&gt;
+    &lt;/list&gt;
+&lt;/field&gt;</code></pre>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_09_vista_inline_stock_tiendas.png" alt="Tabla inline de stock por tienda">
+                    <p class="img-caption">Edición directa en línea (editable="bottom") sin ventanas modales</p>
+                </div>
+            </div>
+            <aside class="notes">
+                Aclarar la duda frecuente sobre CamelCase: class LibraryStoreStock usa PascalCase por PEP 8 de Python, pero Odoo ignora el nombre de la clase y registra el modelo únicamente mediante _name = 'library.store.stock'.
+            </aside>
+        </section>
+
+        <!-- 5. Micro-Reto -->
+        <section>
+            <h2>4. Micro-Reto de Pizarra <span class="time-pill">5 min</span></h2>
+            <div class="card card-danger">
+                <h3 style="color: var(--dam-warning); margin-top: 0;">⚡ Decisión de Modelado ORM</h3>
+                <p>En <code>library.book</code> declaramos <code>stock_line_ids = fields.One2many('library.store.stock', 'book_id')</code>.</p>
+                <ol>
+                    <li>¿Qué columna nueva se crea en la tabla SQL <code>library_book</code>?</li>
+                    <li>Si declaramos <code>class LibraryStoreStock(models.Model)</code>, ¿no estaba prohibido el CamelCase en Odoo?</li>
+                </ol>
+            </div>
+            <p class="footer-hint">3 minutos de reflexión en parejas → corrección rápida.</p>
+            <aside class="notes">
+                SOLUCIÓN MICRO-RETO:
+                1) NINGUNA columna en library_book; One2many es virtual y consulta la clave foránea book_id que vive en la tabla library_store_stock.
+                2) CamelCase está prohibido en _name, nombres de campos, métodos, XML IDs y ficheros; en nombres de clases Python (class ...) es obligatorio PascalCase según PEP 8.
+            </aside>
+        </section>
+
+        <!-- 6. Manos a la Obra -->
+        <section>
+            <h2>5. ¡Manos a la Obra! Laboratorio Guiado <span class="time-pill">60 min</span></h2>
+            <div class="card card-action">
+                <h3 style="color: var(--dam-success); margin-top: 0;">🛠️ Práctica en el Puesto (Bloque 3 — Parte A)</h3>
+                <ol>
+                    <li>Crea los modelos <code>library_author.py</code>, <code>library_publisher.py</code> y <code>library_store.py</code> (con <code>library.store.stock</code>) e impórtalos en <code>models/__init__.py</code>.</li>
+                    <li>Actualiza <code>security/ir.model.access.csv</code> con los permisos de los nuevos modelos (el Vendedor puede leer tiendas pero no crearlas ni borrarlas).</li>
+                    <li>Añade sus vistas XML y reorganiza <code>library_menus.xml</code> (Catálogo, Ventas, Tiendas y Stock).</li>
+                    <li><strong>Ejercicios Guiados 3.1 y 3.2:</strong> Da de alta <em>Editorial Planeta</em>, 2 autores y 2 sucursales (<em>Sucursal Centro</em> y <em>Sucursal Estación</em>), y asigna stock desde la pestaña inline de un libro.</li>
+                </ol>
+            </div>
+            <p class="footer-hint"><strong>Hito de cierre (100–110'):</strong> Ejecutar <code>\dt library_*</code> en PostgreSQL comprobando todas las tablas creadas incluida <code>library_book_author_rel</code>.</p>
+            <aside class="notes">
+                Asegurarse de que todos los alumnos reinician Docker y actualizan con -u library antes de probar en el navegador.
+            </aside>
+        </section>
+
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/notes/notes.min.js"></script>
+<script>
+    Reveal.initialize({ hash: true, slideNumber: 'c/t', transition: 'slide', controls: true, progress: true, center: true, plugins: [ RevealHighlight, RevealNotes ] });
+</script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+:root {
+    --dam-primary-dark: #1A237E;
+    --dam-primary: #283593;
+    --dam-primary-light: #E8EAF6;
+    --dam-accent: #5E35B1;
+    --dam-warning: #C62828;
+    --dam-success: #2E7D32;
+    --dam-amber: #EF6C00;
+    --dam-text: #263238;
+    --dam-muted: #546E7A;
+}
+
+.reveal {
+    color: var(--dam-text);
+    font-size: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.reveal h1, .reveal h2, .reveal h3 {
+    color: var(--dam-primary-dark);
+    text-transform: none;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.reveal h1 {
+    font-size: 1.9em;
+    border-bottom: 4px solid var(--dam-primary);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+}
+
+.reveal h2 {
+    font-size: 1.38em;
+    color: var(--dam-primary);
+    margin-bottom: 16px;
+    text-align: left;
+    border-bottom: 2px solid var(--dam-primary-light);
+    padding-bottom: 6px;
+}
+
+.reveal h3 {
+    font-size: 1.05em;
+    color: var(--dam-accent);
+    margin-bottom: 10px;
+}
+
+.tag {
+    display: inline-block;
+    background: var(--dam-primary-light);
+    color: var(--dam-primary-dark);
+    padding: 5px 16px;
+    border-radius: 20px;
+    font-size: 0.68em;
+    font-weight: 700;
+    margin-bottom: 14px;
+    letter-spacing: 0.02em;
+}
+
+.time-pill {
+    display: inline-block;
+    background: #EDE7F6;
+    color: #4527A0;
+    padding: 3px 12px;
+    border-radius: 14px;
+    font-size: 0.65em;
+    font-weight: 700;
+    vertical-align: middle;
+    margin-left: 8px;
+}
+
+.card {
+    background: #ffffff;
+    border-left: 6px solid var(--dam-primary);
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+    padding: 14px 18px;
+    margin: 10px 0;
+    text-align: left;
+    font-size: 0.88em;
+    line-height: 1.45;
+}
+
+.card-accent {
+    border-left-color: var(--dam-accent);
+    background: #F5F3FF;
+}
+
+.card-danger {
+    border-left-color: var(--dam-warning);
+    background: #FFEBEE;
+}
+
+.card-warning {
+    border-left-color: var(--dam-amber);
+    background: #FFF3E0;
+}
+
+.card-action {
+    border-left: none;
+    border-top: 5px solid var(--dam-success);
+    background: #E8F5E9;
+    text-align: left;
+}
+
+.cols {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+}
+
+.cols-top {
+    align-items: flex-start;
+}
+
+.col {
+    flex: 1;
+    text-align: left;
+}
+
+.col-wide {
+    flex: 1.3;
+    text-align: left;
+}
+
+.img-container {
+    text-align: center;
+}
+
+.img-container img {
+    max-height: 390px;
+    max-width: 100%;
+    border-radius: 8px;
+    border: 1px solid #CFD8DC;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+    margin: 0 auto;
+}
+
+.img-caption {
+    font-size: 0.62em;
+    color: var(--dam-muted);
+    margin-top: 6px;
+}
+
+table.sge-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.76em;
+    margin-top: 10px;
+}
+
+table.sge-table th {
+    background-color: var(--dam-primary);
+    color: #ffffff;
+    padding: 8px 10px;
+    text-align: left;
+}
+
+table.sge-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #ECEFF1;
+    text-align: left;
+}
+
+table.sge-table tr:nth-child(even) {
+    background-color: #F8FAFC;
+}
+
+.reveal pre {
+    width: 100%;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    border-radius: 8px;
+    font-size: 0.56em;
+    line-height: 1.38;
+    margin: 10px 0;
+}
+
+.reveal pre code {
+    max-height: 410px;
+    padding: 12px 16px;
+    border-radius: 8px;
+}
+
+.reveal p code, .reveal li code, .reveal td code {
+    background: #ECEFF1;
+    color: #B71C1C;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.88em;
+}
+
+.reveal ul, .reveal ol {
+    font-size: 0.86em;
+    line-height: 1.48;
+}
+
+.reveal li {
+    margin-bottom: 6px;
+}
+
+.formula {
+    background: #F5F7FA;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 0.9em;
+    border: 1px solid #CFD8DC;
+    display: inline-block;
+    margin: 8px 0;
+}
+
+.footer-hint {
+    font-size: 0.62em;
+    color: var(--dam-muted);
+    margin-top: 16px;
+}
+
+.timeline-bar {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 0.68em;
+}
+
+.timeline-seg {
+    flex: 1;
+    background: var(--dam-primary-light);
+    border-radius: 6px;
+    padding: 8px 10px;
+    border-top: 4px solid var(--dam-primary);
+    text-align: left;
+}
+
+.timeline-seg strong {
+    display: block;
+    color: var(--dam-primary-dark);
+    margin-bottom: 2px;
+}

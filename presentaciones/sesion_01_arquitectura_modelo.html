@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sesión 1: Arquitectura Multitier y Modelo Base — Odoo 18</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/white.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="assets/slides.css">
+</head>
+<body>
+<div class="reveal">
+    <div class="slides">
+
+        <!-- 1. Portada -->
+        <section>
+            <span class="tag">Sistemas de Gestión Empresarial (SGE) — 2º DAM</span>
+            <h1>UD 05: Desarrollo de Módulos en Odoo 18</h1>
+            <h3>Sesión 1 · Bloque 1: Arquitectura y Modelo Base (110 min)</h3>
+            <p style="font-size: 0.8em; color: var(--dam-muted); margin-top: 16px;">
+                Proyecto hilo conductor: <strong>GestiLibro</strong> (módulo <code>library</code>)
+            </p>
+            <div class="timeline-bar">
+                <div class="timeline-seg"><strong>00–10'</strong>Gancho y contexto</div>
+                <div class="timeline-seg"><strong>10–40'</strong>Arquitectura + ORM + Reto</div>
+                <div class="timeline-seg"><strong>40–100'</strong>Laboratorio Docker y código</div>
+                <div class="timeline-seg"><strong>100–110'</strong>Verificación y cierre</div>
+            </div>
+            <aside class="notes">
+                Inicio de la UD 05. Presentar el hilo conductor GestiLibro: durante 8 sesiones construirán un ERP real de cadena de librerías con catálogo, stock multitienda, pedidos, facturación oficial y API REST para conectar apps externas.
+            </aside>
+        </section>
+
+        <!-- 2. Arquitectura Multitier -->
+        <section>
+            <h2>1. Arquitectura Multitier de Odoo 18 <span class="time-pill">10 min</span></h2>
+            <div class="cols">
+                <div class="col">
+                    <div class="card">
+                        <strong>Capa de Presentación (Cliente Web):</strong> SPA JavaScript sobre <strong>OWL</strong> (Odoo Web Library). Se comunica vía HTTP/JSON-RPC.
+                    </div>
+                    <div class="card card-accent">
+                        <strong>Capa Lógica (Servidor Python 3.12):</strong> Motor <strong>ORM</strong>, seguridad, vistas XML, flujos de negocio y controladores HTTP.
+                    </div>
+                    <div class="card" style="border-left-color: var(--dam-success);">
+                        <strong>Capa de Datos (PostgreSQL 15):</strong> Persistencia relacional. Cada modelo Python se mapea a una tabla SQL.
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card card-warning">
+                        <strong>💡 Analogía DAM:</strong><br>
+                        Si habéis trabajado con Spring Boot + Hibernate + React:<br>
+                        <ul>
+                            <li>PostgreSQL = BD relacional</li>
+                            <li>ORM Odoo = JPA / Hibernate</li>
+                            <li>OWL = React / Angular</li>
+                            <li>Addon = Micro-módulo enchufable</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <aside class="notes">
+                Pregunta gancho (3 min): "¿Por qué en un ERP empresarial nunca escribimos SQL directo desde el frontend ni tocamos tablas a mano?" Destacar que el ORM gestiona permisos, campos calculados, validaciones y caché automáticamente.
+            </aside>
+        </section>
+
+        <!-- 3. Anatomía de un Addon -->
+        <section>
+            <h2>2. Anatomía de un Addon y <code>__manifest__.py</code> <span class="time-pill">10 min</span></h2>
+            <div class="cols cols-top">
+                <div class="col">
+                    <pre><code class="language-text">code/gestilibro/   # Montado en /mnt/extra-addons/library
+├── __init__.py          # Importa subpaquetes (models)
+├── __manifest__.py      # Metadatos, dependencias y carga
+└── models/
+    ├── __init__.py      # Importa library_book
+    └── library_book.py  # Clase LibraryBook(models.Model)</code></pre>
+                    <div class="card card-danger">
+                        <strong>⚠️ Trampa clásica #1:</strong><br>
+                        El <strong>nombre técnico del módulo</strong> en Odoo es el nombre de la carpeta dentro de <code>extra-addons</code> (<code>library</code>), no el valor de <code>'name'</code> en el manifiesto.
+                    </div>
+                </div>
+                <div class="col-wide">
+                    <pre><code class="language-python">{
+    'name': 'GestiLibro',
+    'version': '18.0.1.0.0',      # Prefijo obligatorio 18.0
+    'category': 'Sales/Library',
+    'author': 'Profesorado SGE - 2º DAM',
+    'license': 'LGPL-3',
+    'application': True,          # Visible en filtro Aplicaciones
+    'installable': True,
+    'depends': ['base'],          # Dependencia mínima obligatoria
+    'data': [],
+}</code></pre>
+                </div>
+            </div>
+            <aside class="notes">
+                Insistir en la convención de versión 18.0.x.y.z y en 'application': True para que aparezca sin quitar el filtro "Aplicaciones" en el menú Apps.
+            </aside>
+        </section>
+
+        <!-- 4. Primer Modelo ORM -->
+        <section>
+            <h2>3. Nuestro Primer Modelo ORM: <code>library.book</code> <span class="time-pill">10 min</span></h2>
+            <pre><code class="language-python">from odoo import models, fields
+
+class LibraryBook(models.Model):
+    _name = 'library.book'              # Tabla SQL: library_book
+    _description = 'Libro de la Librería'
+
+    name = fields.Char(string='Título', required=True)
+    isbn = fields.Char(string='ISBN', size=17)
+    publication_year = fields.Integer(string='Año de Publicación')
+    list_price = fields.Float(string='Precio de Venta', digits=(10, 2), default=0.0)
+    genre = fields.Selection([
+        ('fiction', 'Ficción'), ('non_fiction', 'No Ficción'),
+        ('technical', 'Técnico y Universitario'), ('other', 'Otros'),
+    ], string='Género Literario', default='fiction')
+    cover_image = fields.Binary(string='Portada', attachment=True)
+    active = fields.Boolean(string='Activo', default=True)</code></pre>
+            <p class="footer-hint">Campos mágicos creados automáticamente por el ORM: <code>id</code>, <code>create_uid</code>, <code>create_date</code>, <code>write_uid</code>, <code>write_date</code>.</p>
+            <aside class="notes">
+                Explicar los campos reservados: name (etiqueta por defecto del registro) y active (permite archivar sin borrar con DELETE). Recordar que la clase Python usa PascalCase (PEP 8) pero _name siempre es minúsculas con puntos.
+            </aside>
+        </section>
+
+        <!-- 5. Ciclo de Despliegue -->
+        <section>
+            <h2>4. Despliegue en Docker e Inspección Técnica <span class="time-pill">5 min</span></h2>
+            <div class="cols">
+                <div class="col">
+                    <pre><code class="language-bash"># 1. Reiniciar Odoo (obligatorio tras cambios .py)
+docker restart gestilibro_odoo18
+
+# 2. Actualizar / instalar módulo por CLI
+docker exec -it gestilibro_odoo18 odoo \
+  -d moduls_developer --db_host=db \
+  --db_user=odoo --db_password=odoo \
+  -u library --stop-after-init
+
+# 3. Verificar tabla en PostgreSQL
+docker exec -it gestilibro_db psql \
+  -U odoo -d moduls_developer \
+  -c "\d library_book"</code></pre>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_03_inspeccion_modelo_debug.png" alt="Inspección del modelo library.book">
+                    <p class="img-caption">Modo desarrollador (?debug=1) → Ajustes → Técnico → Modelos → library.book</p>
+                </div>
+            </div>
+            <aside class="notes">
+                Hacer hincapié en el botón "Actualizar lista de aplicaciones" con ?debug=1 la primera vez que se añade un módulo nuevo al contenedor.
+            </aside>
+        </section>
+
+        <!-- 6. Micro-Reto de Pizarra -->
+        <section>
+            <h2>5. Micro-Reto de Pizarra <span class="time-pill">5 min</span></h2>
+            <div class="card card-danger">
+                <h3 style="color: var(--dam-warning); margin-top: 0;">⚡ Diagnóstico Rápido en Parejas</h3>
+                <p>Un compañero ha creado <code>models/library_book.py</code>, ha pulsado <em>Actualizar</em> en el módulo desde Odoo, pero al ejecutar <code>\d library_book</code> en PostgreSQL recibe: <strong><code>Did not find any relation named "library_book"</code></strong>.</p>
+                <p><strong>¿Qué dos errores ha podido cometer?</strong></p>
+            </div>
+            <p class="footer-hint">2 minutos en parejas → puesta en común en pizarra.</p>
+            <aside class="notes">
+                SOLUCIÓN MICRO-RETO:
+                1) Olvidó importar el archivo en models/__init__.py ("from . import library_book") o "from . import models" en el __init__.py raíz.
+                2) No reinició el contenedor Docker antes de actualizar el módulo (Python carga las clases al arrancar el proceso).
+            </aside>
+        </section>
+
+        <!-- 7. Manos a la Obra -->
+        <section>
+            <h2>6. ¡Manos a la Obra! Laboratorio Guiado <span class="time-pill">60 min</span></h2>
+            <div class="card card-action">
+                <h3 style="color: var(--dam-success); margin-top: 0;">🛠️ Práctica en el Puesto (Bloque 1)</h3>
+                <ol>
+                    <li>Arranca tu entorno Docker de Odoo 18 + PostgreSQL 15 y verifica el montaje del volumen <code>/mnt/extra-addons/library</code>.</li>
+                    <li>Crea la estructura del addon (<code>__manifest__.py</code>, <code>__init__.py</code> y <code>models/library_book.py</code>).</li>
+                    <li>Activa <code>?debug=1</code>, actualiza la lista de aplicaciones e instala <strong>GestiLibro</strong>.</li>
+                    <li><strong>Mini-Reto de ampliación:</strong> Añade al modelo los campos <code>pages</code> (Integer), <code>edition_date</code> (Date) e <code>internal_notes</code> (Html), reinicia Docker, actualiza el módulo y comprueba las nuevas columnas con <code>psql</code>.</li>
+                </ol>
+            </div>
+            <p class="footer-hint"><strong>Hito de cierre (100–110'):</strong> Tabla <code>library_book</code> visible en PostgreSQL y en el menú Técnico de Odoo. Próxima sesión: Seguridad y Vistas UI.</p>
+            <aside class="notes">
+                Circular por las mesas revisando permisos de volúmenes Docker (chmod si sale Permission Denied) y sintaxis de __manifest__.py con python3 -m py_compile.
+            </aside>
+        </section>
+
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/notes/notes.min.js"></script>
+<script>
+    Reveal.initialize({ hash: true, slideNumber: 'c/t', transition: 'slide', controls: true, progress: true, center: true, plugins: [ RevealHighlight, RevealNotes ] });
+</script>
+</body>
+</html>

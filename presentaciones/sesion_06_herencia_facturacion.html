@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sesión 6: Herencia, Chatter y Facturación Real — Odoo 18</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/white.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="assets/slides.css">
+</head>
+<body>
+<div class="reveal">
+    <div class="slides">
+
+        <!-- 1. Portada -->
+        <section>
+            <span class="tag">Sistemas de Gestión Empresarial (SGE) — 2º DAM</span>
+            <h1>Herencia, Chatter y Facturación Real</h1>
+            <h3>Sesión 6 · Bloque 5: Extensibilidad e Integración Contable (110 min)</h3>
+            <div class="timeline-bar">
+                <div class="timeline-seg"><strong>00–10'</strong>Regla: nunca tocar el core</div>
+                <div class="timeline-seg"><strong>10–45'</strong>_inherit, XPath, Chatter y account.move</div>
+                <div class="timeline-seg"><strong>45–100'</strong>Lab Socios y Facturación</div>
+                <div class="timeline-seg"><strong>100–110'</strong>Buenas prácticas Cap. 15</div>
+            </div>
+            <aside class="notes">
+                Sesión clave para entender por qué Odoo es un ecosistema modular: extendemos res.partner (Contactos) sin tocar base, añadimos auditoría con mail.thread y generamos facturas contables reales en account.move.
+            </aside>
+        </section>
+
+        <!-- 2. Herencia de Modelos Python -->
+        <section>
+            <h2>1. Herencia de Modelos (<code>_inherit</code>) y Sobrescritura <code>super()</code> <span class="time-pill">10 min</span></h2>
+            <div class="cols cols-top">
+                <div class="col">
+                    <pre><code class="language-python"># models/res_partner.py (Herencia Clásica)
+class ResPartner(models.Model):
+    _inherit = 'res.partner'  # SIN _name
+
+    is_library_member = fields.Boolean(
+        string='Socio de GestiLibro', default=False)
+    member_code = fields.Char(string='Nº Carnet')
+    library_order_ids = fields.One2many(
+        'library.order', 'partner_id')</code></pre>
+                    <div class="card card-accent">
+                        <strong>Sin tabla nueva:</strong> Añade columnas directamente a <code>res_partner</code> en PostgreSQL.
+                    </div>
+                </div>
+                <div class="col">
+                    <pre><code class="language-python"># models/library_order.py (Mixin + super())
+class LibraryOrder(models.Model):
+    _name = 'library.order'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+
+    def unlink(self):
+        for order in self:
+            if order.state in ('confirmed', 'invoiced'):
+                raise UserError('No se puede borrar.')
+        return super().unlink()</code></pre>
+                    <div class="card card-danger">
+                        <strong>⚠️ Obligatorio:</strong> Devolver siempre <code>return super().unlink()</code>.
+                    </div>
+                </div>
+            </div>
+            <aside class="notes">
+                Recordar que para usar mail.thread y account.move es imprescindible añadir 'mail' y 'account' en 'depends' dentro de __manifest__.py.
+            </aside>
+        </section>
+
+        <!-- 3. Herencia XML con XPath -->
+        <section>
+            <h2>2. Herencia de Vistas XML con <code>&lt;xpath&gt;</code> <span class="time-pill">10 min</span></h2>
+            <div class="cols">
+                <div class="col-wide">
+                    <pre><code class="language-xml">&lt;record id="view_partner_form_gestilibro" model="ir.ui.view"&gt;
+    &lt;field name="model"&gt;res.partner&lt;/field&gt;
+    &lt;field name="inherit_id" ref="base.view_partner_form"/&gt;
+    &lt;field name="arch" type="xml"&gt;
+        &lt;xpath expr="//div[@name='button_box']" position="inside"&gt;
+            &lt;button class="oe_stat_button" type="object"
+                    name="action_view_library_orders" icon="fa-book"&gt;
+                &lt;field name="library_order_count" widget="statinfo" string="Pedidos Librería"/&gt;
+            &lt;/button&gt;
+        &lt;/xpath&gt;
+        &lt;xpath expr="//notebook" position="inside"&gt;
+            &lt;page name="gestilibro" string="GestiLibro"&gt;...&lt;/page&gt;
+        &lt;/xpath&gt;
+    &lt;/field&gt;
+&lt;/record&gt;</code></pre>
+                    <p style="font-size: 0.74em;">Posiciones: <code>inside</code> · <code>after</code> · <code>before</code> · <code>replace</code> · <code>attributes</code></p>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_17_herencia_res_partner_pestana.png" alt="Pestaña GestiLibro en Contactos">
+                    <p class="img-caption">Pestaña GestiLibro y Stat Button inyectados en Contactos</p>
+                </div>
+            </div>
+            <aside class="notes">
+                Mostrar también la herencia de base.view_res_partner_filter para añadir el filtro "Socios GestiLibro". Enseñar cómo localizar nombres de nodos XPath con ?debug=1 -> Editar vista: Formulario.
+            </aside>
+        </section>
+
+        <!-- 4. Facturación en account.move y Chatter -->
+        <section>
+            <h2>3. Facturación Real (<code>account.move</code>) y <code>&lt;chatter/&gt;</code> <span class="time-pill">10 min</span></h2>
+            <div class="cols">
+                <div class="col-wide">
+                    <pre><code class="language-python">from markupsafe import Markup
+from odoo import Command
+
+invoice_lines = [
+    Command.create({
+        'name': f'[{l.book_id.isbn or "SIN-ISBN"}] {l.book_id.name}',
+        'quantity': l.quantity,
+        'price_unit': l.price_unit,
+        'discount': l.discount,
+    }) for l in self.order_line_ids
+]
+invoice = self.env['account.move'].sudo().create({
+    'move_type': 'out_invoice',
+    'partner_id': self.partner_id.id,
+    'invoice_origin': self.name,
+    'invoice_line_ids': invoice_lines,
+})
+self.message_post(body=Markup(f'Factura &lt;b&gt;{invoice.display_name}&lt;/b&gt; creada.'))</code></pre>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_19_pedido_facturado_chatter.png" alt="Pedido facturado y Chatter" style="max-height: 200px;">
+                    <img src="../docs/assets/images/ud05_20_factura_generada_account_move.png" alt="Factura generada" style="max-height: 195px; margin-top: 8px;">
+                </div>
+            </div>
+            <aside class="notes">
+                Señalar 3 detalles reales de Odoo 18:
+                1) <chatter/> aparece en el lateral derecho en monitores anchos (y abajo en pantallas estrechas).
+                2) Markup(...) es necesario para que <b> no salga escapado como texto literal.
+                3) En account.move la columna Desc.% tiene optional="hide" por defecto (se muestra desde el selector de columnas de la tabla).
+            </aside>
+        </section>
+
+        <!-- 5. Micro-Reto -->
+        <section>
+            <h2>4. Micro-Reto de Pizarra <span class="time-pill">5 min</span></h2>
+            <div class="card card-danger">
+                <h3 style="color: var(--dam-warning); margin-top: 0;">⚡ Depuración de Integración</h3>
+                <ol>
+                    <li>Al publicar un mensaje en el Chatter con <code>self.message_post(body="Factura &lt;b&gt;creada&lt;/b&gt;")</code>, en pantalla aparecen literalmente las letras <code>&lt;b&gt;</code>. ¿Por qué y cómo se arregla?</li>
+                    <li>¿Por qué usamos <code>Command.create({...})</code> en vez de <code>(0, 0, {...})</code> y <code>.sudo()</code> de forma acotada sobre <code>account.move</code>?</li>
+                </ol>
+            </div>
+            <aside class="notes">
+                SOLUCIÓN MICRO-RETO:
+                1) Odoo 18 escapa strings normales contra XSS; hay que envolver en markupsafe.Markup(...).
+                2) Command.create() es la API moderna y legible de Odoo 18; .sudo() acotado permite que un vendedor sin rol contable genere el borrador de factura sin darle acceso total a contabilidad.
+            </aside>
+        </section>
+
+        <!-- 6. Manos a la Obra -->
+        <section>
+            <h2>5. ¡Manos a la Obra! Laboratorio Guiado <span class="time-pill">55 min</span></h2>
+            <div class="card card-action">
+                <h3 style="color: var(--dam-success); margin-top: 0;">🛠️ Práctica en el Puesto (Bloque 5)</h3>
+                <ol>
+                    <li>Añade <code>'mail'</code> y <code>'account'</code> a <code>__manifest__.py</code> e implementa <code>models/res_partner.py</code> y <code>views/res_partner_views.xml</code>.</li>
+                    <li><strong>Ejercicio 5.1:</strong> Prueba a suprimir un pedido Confirmado (bloqueado por <code>unlink()</code>) y uno en Presupuesto (permitido).</li>
+                    <li><strong>Ejercicio 5.2:</strong> Marca un contacto como <strong>Socio de GestiLibro</strong> con carnet <code>SOC-2026-001</code>, guarda y comprueba el filtro en Contactos.</li>
+                    <li><strong>Ejercicio 5.3:</strong> Crea un pedido nuevo para ese socio (verifica el <strong>10% de descuento automático</strong>), confírmalo, pulsa <strong>Generar Factura</strong>, activa la columna opcional <em>Desc.%</em>, contabiliza la factura y comprueba el Chatter y el gasto acumulado del socio.</li>
+                </ol>
+            </div>
+            <p class="footer-hint"><strong>Cierre (100–110'):</strong> Repaso de las 6 buenas prácticas del Capítulo 15. Próximas sesiones: API REST completa en Odoo 18.</p>
+            <aside class="notes">
+                Recordar a los alumnos que guarden primero el contacto socio con su carnet antes de crear el pedido para comprobar el 10% automático.
+            </aside>
+        </section>
+
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/notes/notes.min.js"></script>
+<script>
+    Reveal.initialize({ hash: true, slideNumber: 'c/t', transition: 'slide', controls: true, progress: true, center: true, plugins: [ RevealHighlight, RevealNotes ] });
+</script>
+</body>
+</html>

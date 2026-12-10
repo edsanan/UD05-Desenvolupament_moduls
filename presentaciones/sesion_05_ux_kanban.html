@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sesión 5: UX Avanzada, Stat Buttons y Vista Kanban — Odoo 18</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/white.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="assets/slides.css">
+</head>
+<body>
+<div class="reveal">
+    <div class="slides">
+
+        <!-- 1. Portada -->
+        <section>
+            <span class="tag">Sistemas de Gestión Empresarial (SGE) — 2º DAM</span>
+            <h1>UX Avanzada, Stat Buttons y Vista Kanban</h1>
+            <h3>Sesión 5 · Bloque 4: Experiencia de Usuario en Odoo 18 (110 min)</h3>
+            <div class="timeline-bar">
+                <div class="timeline-seg"><strong>00–10'</strong>UX en ERPs modernos</div>
+                <div class="timeline-seg"><strong>10–40'</strong>Widgets, Stat Buttons y Kanban 18</div>
+                <div class="timeline-seg"><strong>40–100'</strong>Lab Kanban y Smart Buttons</div>
+                <div class="timeline-seg"><strong>100–110'</strong>Cierre y repaso</div>
+            </div>
+            <aside class="notes">
+                Hoy damos el salto visual de GestiLibro: pasamos de listas planas a un catálogo editorial profesional con estrellas, divisas, reordenación drag & drop, navegación contextual y tablero Kanban nativo de Odoo 18.
+            </aside>
+        </section>
+
+        <!-- 2. Ordenación y Widgets Modernos -->
+        <section>
+            <h2>1. Ordenación (<code>_order</code> + <code>handle</code>) y Widgets Odoo 18 <span class="time-pill">10 min</span></h2>
+            <div class="cols">
+                <div class="col-wide">
+                    <pre><code class="language-python">_order = 'sequence, priority desc, name, id desc'
+sequence = fields.Integer(default=10)
+currency_id = fields.Many2one('res.currency',
+    default=lambda self: self.env.company.currency_id)</code></pre>
+                    <pre><code class="language-xml">&lt;list string="Libros"&gt;
+    &lt;field name="sequence" widget="handle"/&gt;
+    &lt;field name="is_favorite" widget="boolean_favorite" nolabel="1"/&gt;
+    &lt;field name="priority" widget="priority"/&gt;
+    &lt;field name="list_price" widget="monetary"
+           options="{'currency_field': 'currency_id'}"/&gt;
+    &lt;field name="currency_id" column_invisible="1"/&gt;
+&lt;/list&gt;</code></pre>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_15_widgets_modernos_priority_badge.png" alt="Widgets modernos" style="max-height: 220px;">
+                    <img src="../docs/assets/images/ud05_16_reordenacion_drag_and_drop_sequence.png" alt="Arrastre handle" style="max-height: 180px; margin-top: 8px;">
+                </div>
+            </div>
+            <aside class="notes">
+                Enfatizar la diferencia clave de Odoo 18: invisible="1" en <form>, pero column_invisible="1" en <list> para no dejar cabeceras de columna vacías.
+            </aside>
+        </section>
+
+        <!-- 3. Stat Buttons -->
+        <section>
+            <h2>2. Navegación Contextual con Stat Buttons <span class="time-pill">8 min</span></h2>
+            <div class="cols">
+                <div class="col-wide">
+                    <pre><code class="language-python">def action_view_orders(self):
+    self.ensure_one()
+    order_ids = self.order_line_ids.mapped('order_id').ids
+    return {
+        'name': f'Ventas de {self.name}',
+        'type': 'ir.actions.act_window',
+        'res_model': 'library.order',
+        'view_mode': 'list,form',
+        'domain': [('id', 'in', order_ids)],
+        'context': {'create': False},
+    }</code></pre>
+                    <pre><code class="language-xml">&lt;div class="oe_button_box" name="button_box"&gt;
+    &lt;button class="oe_stat_button" type="object"
+            name="action_view_orders" icon="fa-shopping-cart"&gt;
+        &lt;field name="order_count" widget="statinfo" string="Ventas"/&gt;
+    &lt;/button&gt;
+&lt;/div&gt;</code></pre>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_14_smart_buttons_estadisticas.png" alt="Stat buttons en cabecera">
+                    <p class="img-caption">Smart Buttons en Libros, Autores y Tiendas (oe_button_box)</p>
+                </div>
+            </div>
+            <aside class="notes">
+                Destacar el uso de self.ensure_one() y .mapped('order_id') para contar pedidos únicos y evitar duplicados si un libro aparece en dos líneas del mismo pedido.
+            </aside>
+        </section>
+
+        <!-- 4. Kanban Nativo Odoo 18 -->
+        <section>
+            <h2>3. Vista Kanban 100% Nativa de Odoo 18 <span class="time-pill">12 min</span></h2>
+            <div class="cols">
+                <div class="col-wide">
+                    <div class="card card-warning">
+                        <strong>¡Ojo con tutoriales antiguos!</strong> En Odoo 18 desaparecen <code>kanban-box</code> y <code>oe_kanban_colorpicker</code>. Ahora se usa:
+                        <ul>
+                            <li><code>highlight_color="color"</code> + <code>group_expand=True</code> en <code>state</code></li>
+                            <li><code>&lt;t t-name="menu"&gt;</code> con <code>widget="kanban_color_picker"</code></li>
+                            <li><code>&lt;t t-name="card"&gt;</code> con <code>&lt;aside&gt;</code> y <code>&lt;main&gt;</code></li>
+                        </ul>
+                    </div>
+                    <pre><code class="language-xml">&lt;kanban highlight_color="color" default_group_by="state"&gt;
+    &lt;progressbar field="state" colors='{"available":"success","sold_out":"warning","discontinued":"danger"}'/&gt;
+    &lt;templates&gt;
+        &lt;t t-name="menu"&gt;
+            &lt;a t-if="widget.editable" role="menuitem" type="open" class="dropdown-item"&gt;Editar&lt;/a&gt;
+            &lt;field name="color" widget="kanban_color_picker"/&gt;
+        &lt;/t&gt;
+        &lt;t t-name="card" class="row g-0"&gt;...&lt;/t&gt;
+    &lt;/templates&gt;
+&lt;/kanban&gt;</code></pre>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_13_vista_kanban_libros.png" alt="Vista Kanban de Libros">
+                    <p class="img-caption">3 columnas expandidas, portadas, colores laterales y badge ¡Sin Stock!</p>
+                </div>
+            </div>
+            <aside class="notes">
+                Explicar por qué retiramos search_default_filter_available de action_library_book al pasar a Kanban: si el filtro Disponibles está activo por defecto, al arrastrar una tarjeta a Agotado desaparecería de la vista.
+            </aside>
+        </section>
+
+        <!-- 5. Micro-Reto -->
+        <section>
+            <h2>4. Micro-Reto de Pizarra <span class="time-pill">5 min</span></h2>
+            <div class="card card-danger">
+                <h3 style="color: var(--dam-warning); margin-top: 0;">⚡ Dos Fallos Reales en Kanban</h3>
+                <ol>
+                    <li>Un alumno entra en la vista Kanban agrupada por <code>state</code> y solo ve la columna <strong>Disponible</strong>: no puede arrastrar ningún libro a <em>Agotado</em>. ¿Qué atributo falta en Python?</li>
+                    <li>En la vista <code>&lt;list&gt;</code> le aparece una columna vacía llamada <em>Moneda</em> aunque escribió <code>invisible="1"</code>. ¿Por qué?</li>
+                </ol>
+            </div>
+            <aside class="notes">
+                SOLUCIÓN MICRO-RETO:
+                1) Falta group_expand=True en state = fields.Selection(...) (y/o sigue activo el filtro search_default_filter_available en el contexto de la acción).
+                2) En vistas <list> de Odoo 18, invisible="1" solo oculta la celda pero deja la columna; hay que usar column_invisible="1".
+            </aside>
+        </section>
+
+        <!-- 6. Manos a la Obra -->
+        <section>
+            <h2>5. ¡Manos a la Obra! Laboratorio Guiado <span class="time-pill">60 min</span></h2>
+            <div class="card card-action">
+                <h3 style="color: var(--dam-success); margin-top: 0;">🛠️ Práctica en el Puesto (Bloque 4)</h3>
+                <ol>
+                    <li>Añade <code>sequence</code>, <code>priority</code>, <code>is_favorite</code>, <code>color</code>, <code>currency_id</code> y <code>group_expand=True</code> en <code>library.book</code>.</li>
+                    <li>Implementa los Stat Buttons en <strong>Libros</strong> (Ventas), <strong>Autores</strong> (Libros) y <strong>Tiendas</strong> (Pedidos).</li>
+                    <li>Crea la vista <code>&lt;kanban&gt;</code> con <code>&lt;t t-name="menu"&gt;</code>, <code>&lt;t t-name="card"&gt;</code> y actualiza <code>view_mode</code> a <code>kanban,list,form</code>.</li>
+                    <li><strong>Pruebas en vivo (Ejercicios 4.1–4.4):</strong> Reordena filas con <code>handle</code>, sube una portada, elige un color en una tarjeta y arrastra un libro de <em>Disponible</em> a <em>Agotado</em> comprobando su <code>statusbar</code>.</li>
+                </ol>
+            </div>
+            <p class="footer-hint"><strong>Hito de cierre (100–110'):</strong> Kanban interactivo completo + insignia roja <code>¡Sin Stock!</code> (Mini-Reto 3).</p>
+            <aside class="notes">
+                Comprobar en clase que los alumnos reinician Docker tras añadir campos Python antes de actualizar el módulo para evitar OwlError: field is undefined.
+            </aside>
+        </section>
+
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/notes/notes.min.js"></script>
+<script>
+    Reveal.initialize({ hash: true, slideNumber: 'c/t', transition: 'slide', controls: true, progress: true, center: true, plugins: [ RevealHighlight, RevealNotes ] });
+</script>
+</body>
+</html>

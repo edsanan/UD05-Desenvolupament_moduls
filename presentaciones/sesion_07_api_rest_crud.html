@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sesión 7: API REST en Odoo 18 — Fundamentos y CRUD</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/white.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="assets/slides.css">
+</head>
+<body>
+<div class="reveal">
+    <div class="slides">
+
+        <!-- 1. Portada -->
+        <section>
+            <span class="tag">Sistemas de Gestión Empresarial (SGE) — 2º DAM</span>
+            <h1>API REST en Odoo 18: Fundamentos y CRUD</h1>
+            <h3>Sesión 7 · Bloque 6 (Parte A): Odoo como Backend Headless (110 min)</h3>
+            <p style="font-size: 0.8em; color: var(--dam-accent); margin-top: 10px;">
+                <strong>Base técnica directa para vuestro proyecto interdisciplinar</strong>
+            </p>
+            <div class="timeline-bar">
+                <div class="timeline-seg"><strong>00–10'</strong>Odoo como backend</div>
+                <div class="timeline-seg"><strong>10–45'</strong>http, auth='bearer', CORS y CRUD</div>
+                <div class="timeline-seg"><strong>45–100'</strong>Lab API Key + curl CRUD</div>
+                <div class="timeline-seg"><strong>100–110'</strong>Códigos HTTP y cierre</div>
+            </div>
+            <aside class="notes">
+                Contextualizar la importancia de estas dos sesiones: en otra asignatura tendrán que desarrollar una app externa (móvil/web) que lea, cree, actualice y borre registros de un módulo Odoo. Todo lo de hoy y la Sesión 8 es su plantilla reutilizable.
+            </aside>
+        </section>
+
+        <!-- 2. type='http' vs type='json' -->
+        <section>
+            <h2>1. Decisión Crítica: <code>type='http'</code> vs <code>type='json'</code> <span class="time-pill">8 min</span></h2>
+            <table class="sge-table">
+                <thead>
+                    <tr><th>Aspecto</th><th><code>type='json'</code> (JSON-RPC 2.0)</th><th><code>type='http'</code> + <code>make_json_response()</code></th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Verbos HTTP</strong></td><td>Solo <code>POST</code></td><td><code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>, <code>OPTIONS</code></td></tr>
+                    <tr><td><strong>Formato JSON</strong></td><td>Forzado a <code>{"jsonrpc":"2.0","params":{...}}</code></td><td>JSON limpio estándar</td></tr>
+                    <tr><td><strong>Códigos HTTP</strong></td><td><strong>Siempre <code>200 OK</code></strong> (incluso en error)</td><td>Reales: <code>200</code>, <code>201</code>, <code>400</code>, <code>401</code>, <code>403</code>, <code>404</code>, <code>409</code></td></tr>
+                    <tr><td><strong>Uso recomendado</strong></td><td>Cliente interno OWL</td><td><strong>APIs REST para apps externas</strong></td></tr>
+                </tbody>
+            </table>
+            <div class="card card-accent" style="margin-top: 14px;">
+                <strong>Recuerda importar los controladores:</strong> añade <code>from . import controllers</code> en el <code>__init__.py</code> raíz y reinicia Docker (<code>docker restart gestilibro_odoo18</code>).
+            </div>
+            <aside class="notes">
+                Muchos tutoriales viejos usan type='json' y luego los alumnos sufren en Retrofit/Axios porque todo son POST y 200 OK. Con type='http' + request.make_json_response(data, status=201) se obtiene una API REST pura.
+            </aside>
+        </section>
+
+        <!-- 3. Autenticación nativa auth='bearer' y CORS -->
+        <section>
+            <h2>2. Autenticación <code>auth='bearer'</code> y CORS en Odoo 18 <span class="time-pill">10 min</span></h2>
+            <div class="cols">
+                <div class="col-wide">
+                    <pre><code class="language-python">@http.route(
+    '/api/v1/books',
+    type='http',
+    auth='bearer',             # Nativo Odoo 18 (Claves API)
+    methods=['GET', 'POST'],   # Agrupados para preflight CORS
+    csrf=False,                # Obligatorio para clientes externos
+    cors='*',                  # Permite llamadas desde React/Angular
+    save_session=False,        # Stateless: no crea sesiones en disco
+)
+def books_collection(self, **kwargs):
+    if request.httprequest.method == 'GET':
+        return self._handle_list_books(kwargs)
+    return self._handle_create_book()</code></pre>
+                    <div class="card">
+                        <strong>Ventaja brutal de <code>auth='bearer'</code>:</strong> Odoo valida <code>Authorization: Bearer &lt;API_KEY&gt;</code>, devuelve <code>401</code> si falla y respeta automáticamente <code>ir.model.access.csv</code> (¡sin usar <code>.sudo()</code>!).
+                    </div>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_21_clave_api_usuario_odoo18.png" alt="Clave API en Odoo 18">
+                    <p class="img-caption">Avatar → Mi perfil → Seguridad de la cuenta → Nueva clave de API</p>
+                </div>
+            </div>
+            <aside class="notes">
+                Aclarar también el aviso de múltiples BDs: si PostgreSQL tiene más de una base de datos de Odoo, arrancar con --db-filter=^nombre_bd$ para evitar 404 en las rutas externas.
+            </aside>
+        </section>
+
+        <!-- 4. Serialización, Whitelist y Errores -->
+        <section>
+            <h2>3. Parsing, Whitelist y Transacciones Seguras <span class="time-pill">10 min</span></h2>
+            <pre><code class="language-python">def _handle_create_book(self):
+    payload = self._parse_json_body()
+    if payload is None:
+        return self._json_error('JSON inválido.', status=400)
+    try:
+        vals = self._build_book_vals(payload, is_create=True)  # Whitelist + Command.set()
+        book = request.env['library.book'].create(vals)
+        return self._json_ok(self._serialize_book(book, True), status=201)
+    except (ValidationError, UserError) as exc:
+        request.env.cr.rollback()
+        return self._json_error(str(exc), status=400)
+    except AccessError as exc:
+        request.env.cr.rollback()
+        return self._json_error(str(exc), status=403)
+    except IntegrityError:
+        request.env.cr.rollback()   # ¡Imprescindible en PostgreSQL!
+        return self._json_error('Conflicto de integridad (ej. ISBN duplicado).', status=409)</code></pre>
+            <p class="footer-hint"><strong>Nunca</strong> pases el JSON del cliente directo a <code>create(payload)</code> (riesgo de <em>mass assignment</em>). Usa siempre lista blanca de campos.</p>
+            <aside class="notes">
+                Explicar por qué request.env.cr.rollback() es obligatorio tras un IntegrityError: si no se hace rollback, PostgreSQL marca la transacción como abortada (InFailedSqlTransaction) y cualquier consulta posterior explota.
+            </aside>
+        </section>
+
+        <!-- 5. Mapa CRUD y Pruebas -->
+        <section>
+            <h2>4. Ciclo CRUD Completo con <code>curl</code> <span class="time-pill">7 min</span></h2>
+            <div class="cols">
+                <div class="col">
+                    <pre><code class="language-bash"># 1. Público (200 OK)
+curl -i "http://localhost:8069/api/v1/catalog/books"
+
+# 2. Crear libro (201 Created)
+curl -i -X POST "http://localhost:8069/api/v1/books" \
+  -H "Authorization: Bearer $ODOO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Clean Code","isbn":"9780132350884","list_price":42.5}'
+
+# 3. Actualizar (200 OK) y Borrar (200 OK / 403 Vendedor)
+curl -i -X PATCH "http://localhost:8069/api/v1/books/4" \
+  -H "Authorization: Bearer $ODOO_API_KEY" \
+  -H "Content-Type: application/json" -d '{"list_price":45.0}'
+
+curl -i -X DELETE "http://localhost:8069/api/v1/books/4" \
+  -H "Authorization: Bearer $ODOO_API_KEY"</code></pre>
+                </div>
+                <div class="col img-container">
+                    <img src="../docs/assets/images/ud05_22_get_catalogo_publico_json.png" alt="GET catálogo JSON" style="max-height: 185px;">
+                    <img src="../docs/assets/images/ud05_23_post_put_delete_curl_postman.png" alt="POST PATCH DELETE" style="max-height: 195px; margin-top: 8px;">
+                </div>
+            </div>
+            <aside class="notes">
+                Hacer una demostración rápida en vivo con curl -i -X OPTIONS http://localhost:8069/api/v1/books para que vean la respuesta 204 No Content y las cabeceras Access-Control-Allow-* generadas por Odoo 18.
+            </aside>
+        </section>
+
+        <!-- 6. Micro-Reto -->
+        <section>
+            <h2>5. Micro-Reto de Pizarra <span class="time-pill">5 min</span></h2>
+            <div class="card card-danger">
+                <h3 style="color: var(--dam-warning); margin-top: 0;">⚡ Trampa de CORS en Frontends SPA</h3>
+                <p>Un alumno ha creado dos métodos distintos sobre la misma URL <code>/api/v1/books</code>: uno con <code>methods=['GET']</code> y otro con <code>methods=['POST']</code>, ambos con <code>cors='*'</code>. Con <code>curl</code> el <code>POST</code> funciona, pero desde <strong>React/Angular</strong> el navegador lo bloquea con error de CORS.</p>
+                <p><strong>¿Por qué ocurre y cómo lo solucionamos en Odoo 18?</strong></p>
+            </div>
+            <aside class="notes">
+                SOLUCIÓN MICRO-RETO:
+                El navegador envía antes un preflight OPTIONS /api/v1/books. Werkzeug hace coincidir la primera ruta (GET) y Odoo responde Access-Control-Allow-Methods: GET (sin POST!). Al agrupar methods=['GET', 'POST'] en un único @http.route, OPTIONS devuelve ambos verbos permitidos.
+            </aside>
+        </section>
+
+        <!-- 7. Manos a la Obra -->
+        <section>
+            <h2>6. ¡Manos a la Obra! Laboratorio Guiado <span class="time-pill">55 min</span></h2>
+            <div class="card card-action">
+                <h3 style="color: var(--dam-success); margin-top: 0;">🛠️ Práctica en el Puesto (Bloque 6 — Parte A)</h3>
+                <ol>
+                    <li>Genera tu <strong>Clave API</strong> en tu perfil de Odoo 18 y expórtala en la terminal (<code>export ODOO_API_KEY="..."</code>).</li>
+                    <li>Crea <code>controllers/__init__.py</code> y <code>controllers/api_controller.py</code>, importa <code>controllers</code> en <code>__init__.py</code> raíz y reinicia Docker.</li>
+                    <li><strong>Ejercicio Guiado 6.1:</strong> Ejecuta el ciclo completo con <code>curl</code>: <code>GET</code> público (<code>200</code>), <code>GET</code> sin token (<code>401</code>), <code>POST</code> (<code>201</code>), <code>POST</code> con mismo ISBN (<code>409</code>), <code>PATCH</code> (<code>200</code>), <code>DELETE</code> (<code>200</code>) y <code>GET</code> posterior (<code>404</code>).</li>
+                    <li><strong>Prueba de roles:</strong> Genera una Clave API para <em>Vendedor Prueba</em> e intenta hacer <code>DELETE</code> → confirma que recibes <code>403 Forbidden</code>.</li>
+                </ol>
+            </div>
+            <p class="footer-hint"><strong>Hito de cierre (100–110'):</strong> Todos los códigos HTTP probados y verificados en terminal/Postman.</p>
+            <aside class="notes">
+                Asegurarse de recordar a los alumnos que NO suban archivos con su clave API (clau_API.txt) a GitHub (añadir siempre al .gitignore).
+            </aside>
+        </section>
+
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/notes/notes.min.js"></script>
+<script>
+    Reveal.initialize({ hash: true, slideNumber: 'c/t', transition: 'slide', controls: true, progress: true, center: true, plugins: [ RevealHighlight, RevealNotes ] });
+</script>
+</body>
+</html>
