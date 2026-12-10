@@ -1,5 +1,9 @@
-# Directorio de compilación de MkDocs
+# Directorios de compilación de MkDocs
 site/
+site-ghpages/
+
+# Secretos y claves locales
+clau_API.txt
 
 # Archivos de caché de Python
 __pycache__/

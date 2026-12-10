@@ -1,0 +1,46 @@
+site_name: Sistemas de Gestión Empresarial (SGE)
+site_description: UD 05 - Desarrollo de Módulos en Odoo 18 (GestiLibro)
+site_author: 2º DAM
+site_url: https://edsanan.github.io/UD05-Desenvolupament_moduls/
+repo_url: https://github.com/edsanan/UD05-Desenvolupament_moduls
+repo_name: edsanan/UD05-Desenvolupament_moduls
+
+theme:
+  name: shadcn
+  show_title: true
+  show_stargazers: false
+  hide_source_files: true
+  pygments_style:
+    light: shadcn-light
+    dark: github-dark
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - tables
+  - attr_list
+  - toc:
+      permalink: true
+
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js
+  - assets/js/mermaid-init.js
+
+nav:
+  - Inicio: index.md
+  - 1. Arquitectura y Modelo Base: 01_arquitectura_base.md
+  - 2. Seguridad y Primeras Vistas: 02_seguridad_vistas.md
+  - 3. Relaciones ORM y Lógica de Negocio: 03_relaciones_logica.md
+  - 4. Experiencia de Usuario y Kanban: 04_ux_kanban.md
+  - 5. Herencia y Facturación: 05_herencia_facturacion.md
+  - 6. API REST con Controladores: 06_api_rest.md
