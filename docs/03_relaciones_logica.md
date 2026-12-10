@@ -124,9 +124,6 @@ En la vista XML, podemos representar esta relación con el widget de etiquetas:
 
 ![Relaciones Many2one y Many2many en la ficha del libro](assets/images/ud05_08_relaciones_many2one_many2many.png "Formulario del libro mostrando editorial y autores con etiquetas pastilla")
 
-!!! tip "Captura requerida: `assets/images/ud05_08_relaciones_many2one_many2many.png`"
-    **Qué debe mostrar la imagen:** Vista formulario de `library.book` mostrando el desplegable de Editorial y el campo Autores con dos etiquetas de colores añadidas.
-
 ---
 
 ### Paso 2: Relaciones One2many y el Modelo Intermedio de Stock
@@ -194,9 +191,6 @@ En Odoo 18, para permitir al usuario añadir o editar líneas directamente sobre
     4. Comprueba cómo el interruptor *"¿Requiere Reposición?"* se activa automáticamente en verde/rojo gracias a la lógica computada.
 
 ![Vista One2many editable inline de existencias por tienda](assets/images/ud05_09_vista_inline_stock_tiendas.png "Tabla editable en línea de existencias por tienda con alerta de reposición")
-
-!!! tip "Captura requerida: `assets/images/ud05_09_vista_inline_stock_tiendas.png`"
-    **Qué debe mostrar la imagen:** Pestaña de stock por tienda dentro de un libro mostrando dos tiendas introducidas directamente en la tabla editable.
 
 ---
 
@@ -314,9 +308,6 @@ def _onchange_book_id(self):
 
 ![Campos calculados y evento onchange en pedidos](assets/images/ud05_10_campos_calculados_onchange.png "Formulario de pedido calculando totales en tiempo real con onchange de precio")
 
-!!! tip "Captura requerida: `assets/images/ud05_10_campos_calculados_onchange.png`"
-    **Qué debe mostrar la imagen:** Formulario de un pedido de venta con dos líneas añadidas, mostrando los precios autocompletados y el sumatorio total al pie.
-
 ---
 
 ### Paso 5: Botones de Acción y Gestión del Ciclo de Vida
@@ -387,9 +378,6 @@ def action_confirm(self):
 
 ![Botones de acción y barra de estados](assets/images/ud05_11_botones_accion_estados.png "Pedido confirmado en Odoo con barra statusbar y stock descontado")
 
-!!! tip "Captura requerida: `assets/images/ud05_11_botones_accion_estados.png`"
-    **Qué debe mostrar la imagen:** Pedido en estado "Confirmado" mostrando los botones correspondientes y la barra de estado avanzada.
-
 ---
 
 ### Paso 6: Integridad de Datos: Restricciones SQL frente a Python
@@ -436,9 +424,6 @@ def _check_prices(self):
 ```
 
 ![Error de validación emergente al violar una restricción](assets/images/ud05_12_error_restriccion_validation.png "Ventana modal de ValidationError en Odoo 18 ante datos incorrectos")
-
-!!! tip "Captura requerida: `assets/images/ud05_12_error_restriccion_validation.png`"
-    **Qué debe mostrar la imagen:** Ventana emergente de error de Odoo mostrando el mensaje de validación tras intentar guardar un precio de coste mayor que el de venta.
 
 ---
 
@@ -522,15 +507,3 @@ Consolida la lógica aprendida con estos desafíos avanzados:
 - [Odoo 18 Developer Documentation - Chapter 9: Ready For Some Action?](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/09_actions.html)
 - [Odoo 18 Developer Documentation - Chapter 10: Constraints](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/10_constraints.html)
 - [Odoo ORM API: Decorators and Constraints Reference](https://www.odoo.com/documentation/18.0/es/developer/reference/backend/orm.html#decorators)
-
----
-
-## 📸 Checklist de Capturas de Pantalla del Bloque 3
-
-| Archivo de Imagen | Resolución / Estado esperado |
-| :--- | :--- |
-| `assets/images/ud05_08_relaciones_many2one_many2many.png` | Formulario de libro con campos Editorial (`Many2one`) y Autores (`Many2many` tags). |
-| `assets/images/ud05_09_vista_inline_stock_tiendas.png` | Tabla editable inline en la pestaña "Stock por Tienda" mostrando existencias por sucursal. |
-| `assets/images/ud05_10_campos_calculados_onchange.png` | Formulario de pedido de venta calculando subtotales y autocompletando precio con onchange. |
-| `assets/images/ud05_11_botones_accion_estados.png` | Pedido confirmado con botones visibles y barra statusbar en estado activo. |
-| `assets/images/ud05_12_error_restriccion_validation.png` | Modal de error de Odoo mostrando la excepción `ValidationError` ante datos inválidos. |

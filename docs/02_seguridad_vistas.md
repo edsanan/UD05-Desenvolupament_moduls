@@ -211,9 +211,6 @@ En `__manifest__.py`, debemos declarar los archivos en la clave `'data'`.
 
 ![Menú de GestiLibro visible en la barra superior](assets/images/ud05_04_menu_gestilibro.png "Menú GestiLibro con el submenú Catálogo > Libros")
 
-!!! tip "Captura requerida: `assets/images/ud05_04_menu_gestilibro.png`"
-    **Qué debe mostrar la imagen:** Interfaz de Odoo 18 con el menú superior "GestiLibro" desplegado y la opción "Libros" accesible.
-
 ---
 
 ### Paso 4: La Vista de Lista en Odoo 18 (Adiós a `<tree>`, bienvenida a `<list>`)
@@ -276,9 +273,6 @@ Declaramos la vista en `views/library_book_views.xml`:
     ```
 
 ![Vista de Lista de libros con decoradores de color](assets/images/ud05_05_vista_lista_libros.png "Vista list en Odoo 18 mostrando insignias de estado y selector de columnas")
-
-!!! tip "Captura requerida: `assets/images/ud05_05_vista_lista_libros.png`"
-    **Qué debe mostrar la imagen:** La vista de lista con al menos 2 o 3 libros creados, donde se aprecien los colores de estado y el desplegable de columnas activables.
 
 ---
 
@@ -371,9 +365,6 @@ Implementamos la vista formulario en `views/library_book_views.xml`:
 
 ![Vista Formulario completa de un libro](assets/images/ud05_06_vista_formulario_libro.png "Formulario del libro con avatar, dos columnas y pestañas de notebook")
 
-!!! tip "Captura requerida: `assets/images/ud05_06_vista_formulario_libro.png`"
-    **Qué debe mostrar la imagen:** Formulario de un libro completo con título en grande, portada cargada a la derecha, datos en 2 columnas y las pestañas visibles.
-
 ---
 
 ### Paso 6: Filtros y Agrupaciones con la Vista de Búsqueda (`<search>`)
@@ -424,9 +415,6 @@ Añadimos la vista de búsqueda en `views/library_book_views.xml`:
 Prefijando con `search_default_` el atributo `name` de cualquier `<filter>`, Odoo lo activará de forma automática al abrir la pantalla.
 
 ![Búsqueda, filtros y agrupación en Odoo 18](assets/images/ud05_07_filtros_agrupaciones_search.png "Barra de búsqueda con filtros predefinidos y grupos activos")
-
-!!! tip "Captura requerida: `assets/images/ud05_07_filtros_agrupaciones_search.png`"
-    **Qué debe mostrar la imagen:** Desplegable de filtros activos en la barra de búsqueda mostrando el filtro "Disponibles" y la agrupación por "Género Literario".
 
 ---
 
@@ -493,14 +481,3 @@ Practica los conceptos aprendidos con estos dos retos complementarios:
 - [Odoo 18 Developer Documentation - Chapter 5: Finally, Some UI To Play With](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/05_firstui.html)
 - [Odoo 18 Developer Documentation - Chapter 6: Basic Views](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/06_basicviews.html)
 - [Odoo View Architectures Reference (List, Form, Search)](https://www.odoo.com/documentation/18.0/es/developer/reference/backend/views.html)
-
----
-
-## 📸 Checklist de Capturas de Pantalla del Bloque 2
-
-| Archivo de Imagen | Resolución / Estado esperado |
-| :--- | :--- |
-| `assets/images/ud05_04_menu_gestilibro.png` | Menú superior desplegable de Odoo 18 mostrando "GestiLibro > Catálogo > Libros". |
-| `assets/images/ud05_05_vista_lista_libros.png` | Vista tabular `<list>` con libros reales, etiquetas badge y decoradores de color. |
-| `assets/images/ud05_06_vista_formulario_libro.png` | Formulario estructurado con portada en formato avatar, 2 columnas y pestañas inferiores. |
-| `assets/images/ud05_07_filtros_agrupaciones_search.png` | Barra de búsqueda de Odoo 18 con los filtros predefinidos y grupos de clasificación visibles. |

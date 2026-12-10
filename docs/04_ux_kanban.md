@@ -80,9 +80,6 @@ En la vista `<list>`, la primera columna se declara con el widget especial `hand
 
 ![Reordenación manual con controlador handle en vista lista](assets/images/ud05_16_reordenacion_drag_and_drop_sequence.png "Arrastrar y soltar filas en Odoo 18 mediante widget handle")
 
-!!! tip "Captura requerida: `assets/images/ud05_16_reordenacion_drag_and_drop_sequence.png`"
-    **Qué debe mostrar la imagen:** Vista de lista de libros en Odoo mostrando el icono de arrastre a la izquierda de cada fila y el cursor reposicionando una obra.
-
 ---
 
 ### ✍️ Tu turno: Ejercicio Guiado 4.1 (Reordenación en Vivo)
@@ -156,9 +153,6 @@ Para que `widget="monetary"` pueda leer el símbolo de la moneda, el campo `curr
 ```
 
 ![Widgets modernos de prioridad, divisas y conmutadores en Odoo 18](assets/images/ud05_15_widgets_modernos_priority_badge.png "Campos interactivos con priority, monetary y badges")
-
-!!! tip "Captura requerida: `assets/images/ud05_15_widgets_modernos_priority_badge.png`"
-    **Qué debe mostrar la imagen:** Formulario de un libro mostrando estrellas de prioridad interactivas en la cabecera, precios formateados con el símbolo del euro (€) y el margen en formato monetario.
 
 ---
 
@@ -269,9 +263,6 @@ De igual forma, en la ficha del autor incorporamos un botón estadístico que in
 ```
 
 ![Smart buttons con contadores estadísticos en cabecera de formulario](assets/images/ud05_14_smart_buttons_estadisticas.png "Stat buttons de Ventas en libros y Obras en autores")
-
-!!! tip "Captura requerida: `assets/images/ud05_14_smart_buttons_estadisticas.png`"
-    **Qué debe mostrar la imagen:** Ficha de un libro o autor mostrando el Stat Button en la esquina superior derecha con el contador numérico real.
 
 ---
 
@@ -418,9 +409,6 @@ Para que Odoo muestre la vista Kanban por defecto al entrar en **Catálogo → L
 
 ![Vista Kanban de libros en Odoo 18 agrupada por columnas de estado](assets/images/ud05_13_vista_kanban_libros.png "Tarjetas Kanban con portadas, autores, precios y barra de progreso")
 
-!!! tip "Captura requerida: `assets/images/ud05_13_vista_kanban_libros.png`"
-    **Qué debe mostrar la imagen:** Pantalla principal de Libros en modo Kanban, organizada en tres columnas según el estado (*Disponible*, *Agotado*, *Descatalogado*), con tarjetas que muestren portadas, insignias de estado y al menos una tarjeta marcada con color lateral.
-
 ---
 
 ### ✍️ Tu turno: Ejercicio Guiado 4.4 (Drag & Drop y Selector de Color en Kanban)
@@ -538,14 +526,3 @@ Aplica los conocimientos de UX y vistas avanzadas resolviendo los siguientes des
 - [Odoo 18 Developer Documentation - Chapter 14: A Brief History Of QWeb](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/14_qwebintro.html)
 - [Odoo 18 View Architectures Reference: Kanban](https://www.odoo.com/documentation/18.0/es/developer/reference/backend/views.html#kanban)
 - [Bootstrap 5 Documentation](https://getbootstrap.com/docs/5.1/getting-started/introduction/)
-
----
-
-## 📸 Checklist de Capturas de Pantalla del Bloque 4
-
-| Archivo de Imagen | Resolución / Estado esperado |
-| :--- | :--- |
-| `assets/images/ud05_13_vista_kanban_libros.png` | Vista Kanban de libros agrupada en tres columnas por estado, mostrando portadas, barra de progreso superior y color lateral en tarjeta. |
-| `assets/images/ud05_14_smart_buttons_estadisticas.png` | Ficha de libro o autor con Stat Button en la cabecera mostrando el contador numérico y la navegación contextual. |
-| `assets/images/ud05_15_widgets_modernos_priority_badge.png` | Formulario mostrando estrellas interactivas de prioridad, precios con divisa (€) y estados con badges. |
-| `assets/images/ud05_16_reordenacion_drag_and_drop_sequence.png` | Vista de lista mostrando el controlador de arrastrar y soltar (`handle`) para modificar el orden de las filas. |

@@ -121,9 +121,6 @@ Odoo 18 incorpora de serie un gestor de **Claves API** por usuario, lo que elimi
 
 ![Generación de Clave API en las preferencias de usuario de Odoo 18](assets/images/ud05_21_clave_api_usuario_odoo18.png "Pestaña Seguridad de la cuenta mostrando el asistente de Nueva clave de API")
 
-!!! tip "Captura requerida: `assets/images/ud05_21_clave_api_usuario_odoo18.png`"
-    **Qué debe mostrar la imagen:** Pestaña **Seguridad de la cuenta** del perfil de usuario en Odoo 18 con la clave API recién creada listada en la sección *Claves API*.
-
 Para facilitar las pruebas desde la terminal, guarda tu clave en una variable de entorno temporal:
 
 ```bash
@@ -164,7 +161,6 @@ from odoo.http import request
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
-
 
 class GestiLibroApiController(http.Controller):
 
@@ -260,9 +256,6 @@ Cuando una app externa necesita mostrar un escaparate sin pedir inicio de sesió
 ```
 
 ![Respuesta JSON del catálogo público GET /api/v1/catalog/books](assets/images/ud05_22_get_catalogo_publico_json.png "Consulta GET al endpoint público devolviendo lista de libros y metadatos de paginación")
-
-!!! tip "Captura requerida: `assets/images/ud05_22_get_catalogo_publico_json.png`"
-    **Qué debe mostrar la imagen:** Navegador o terminal mostrando la respuesta JSON con HTTP `200 OK` al consultar `http://localhost:8069/api/v1/catalog/books`.
 
 #### 3.2. Rutas Autenticadas CRUD (`auth='bearer'`)
 
@@ -398,13 +391,7 @@ Al ejecutar operaciones de escritura (`create`, `write`, `unlink`) dentro de un 
 
 ![Operaciones CRUD completas mediante cURL y Postman](assets/images/ud05_23_post_put_delete_curl_postman.png "Ejecución de POST 201, PATCH 200 y DELETE 200 contra el controlador de GestiLibro")
 
-!!! tip "Captura requerida: `assets/images/ud05_23_post_put_delete_curl_postman.png`"
-    **Qué debe mostrar la imagen:** Terminal o Postman mostrando la respuesta `201 Created` tras crear un libro vía `POST /api/v1/books` y su posterior actualización con `PATCH`.
-
 ![Gestión de códigos de error HTTP 401, 403 y 409 en la API REST](assets/images/ud05_24_errores_401_403_409_api.png "Respuestas HTTP de error controlado ante falta de token, falta de permisos o ISBN duplicado")
-
-!!! tip "Captura requerida: `assets/images/ud05_24_errores_401_403_409_api.png`"
-    **Qué debe mostrar la imagen:** Evidencia de una respuesta `401 Unauthorized` (sin token) y una `409 Conflict` (al intentar duplicar el ISBN).
 
 ---
 
@@ -701,14 +688,3 @@ Afianza todo lo aprendido sobre APIs REST en Odoo 18 resolviendo estos tres desa
 - [Odoo 18 ORM API Reference - Command API (`odoo.Command`)](https://www.odoo.com/documentation/18.0/es/developer/reference/backend/orm.html#odoo.fields.Command)
 - [MDN Web Docs - Códigos de Estado de Respuesta HTTP](https://developer.mozilla.org/es/docs/Web/HTTP/Status)
 - [MDN Web Docs - Intercambio de Recursos de Origen Cruzado (CORS)](https://developer.mozilla.org/es/docs/Web/HTTP/CORS)
-
----
-
-## 📸 Checklist de Capturas de Pantalla del Bloque 6
-
-| Archivo de Imagen | Resolución / Estado esperado |
-| :--- | :--- |
-| `assets/images/ud05_21_clave_api_usuario_odoo18.png` | Pestaña **Seguridad de la cuenta** del perfil de usuario mostrando la clave API generada en Odoo 18. |
-| `assets/images/ud05_22_get_catalogo_publico_json.png` | Respuesta JSON `200 OK` al consultar `GET /api/v1/catalog/books` desde el navegador o terminal. |
-| `assets/images/ud05_23_post_put_delete_curl_postman.png` | Ejecución en terminal o Postman de las operaciones `POST` (`201 Created`), `PATCH` (`200 OK`) y `DELETE` (`200 OK`). |
-| `assets/images/ud05_24_errores_401_403_409_api.png` | Evidencia de códigos de error HTTP controlados (`401` sin token, `403` Vendedor en borrado o `409` ISBN duplicado). |

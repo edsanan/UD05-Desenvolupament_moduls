@@ -141,7 +141,6 @@ Creamos el archivo `library_book.py` con el modelo `library.book`:
 # -*- coding: utf-8 -*-
 from odoo import models, fields
 
-
 class LibraryBook(models.Model):
     """Modelo principal para la gestión de libros en el catálogo."""
     _name = 'library.book'

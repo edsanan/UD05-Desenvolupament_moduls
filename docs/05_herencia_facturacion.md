@@ -87,7 +87,6 @@ Creamos `code/gestilibro/models/res_partner.py` utilizando herencia clásica (`_
 # -*- coding: utf-8 -*-
 from odoo import models, fields, api
 
-
 class ResPartner(models.Model):
     """Extensión del modelo estándar res.partner para socios lectores de GestiLibro."""
     _inherit = 'res.partner'
@@ -291,13 +290,7 @@ Creamos el fichero `code/gestilibro/views/res_partner_views.xml` heredando tanto
 
 ![Pestaña GestiLibro inyectada en Contactos mediante XPath](assets/images/ud05_17_herencia_res_partner_pestana.png "Vista formulario de res.partner extendida con pestaña GestiLibro y Stat Button")
 
-!!! tip "Captura requerida: `assets/images/ud05_17_herencia_res_partner_pestana.png`"
-    **Qué debe mostrar la imagen:** Ficha de un contacto en la aplicación Contactos mostrando la nueva pestaña **GestiLibro**, el interruptor de socio activado, el código de carnet y el Stat Button **Pedidos Librería** arriba a la derecha.
-
 ![Filtro heredado Socios GestiLibro en la barra de búsqueda de Contactos](assets/images/ud05_18_filtro_socios_contactos.png "Filtro Socios GestiLibro añadido a base.view_res_partner_filter mediante XPath")
-
-!!! tip "Captura requerida: `assets/images/ud05_18_filtro_socios_contactos.png`"
-    **Qué debe mostrar la imagen:** Barra de búsqueda desplegada en Contactos mostrando la opción **Socios GestiLibro** filtrando únicamente a los miembros del club de lectores.
 
 ---
 
@@ -439,13 +432,7 @@ En `code/gestilibro/views/library_order_views.xml` añadimos el botón **Generar
 
 ![Pedido facturado con botón Ver Factura y trazabilidad en Chatter](assets/images/ud05_19_pedido_facturado_chatter.png "Formulario de pedido en estado Facturado mostrando el Smart Button de factura y el historial del Chatter")
 
-!!! tip "Captura requerida: `assets/images/ud05_19_pedido_facturado_chatter.png`"
-    **Qué debe mostrar la imagen:** Formulario de un pedido de venta en estado **Facturado**, con el Smart Button **Ver Factura** arriba, el campo **Factura Generada** relleno y el panel del **Chatter** (a la derecha del formulario en pantallas anchas, o en la parte inferior en pantallas estrechas) registrando los cambios de estado y la creación de la factura.
-
 ![Factura de cliente generada automáticamente en el módulo de Contabilidad](assets/images/ud05_20_factura_generada_account_move.png "Factura en borrador dentro de account.move con las líneas y descuentos importados desde GestiLibro")
-
-!!! tip "Captura requerida: `assets/images/ud05_20_factura_generada_account_move.png`"
-    **Qué debe mostrar la imagen:** Factura de cliente oficial (`account.move`) recién generada desde GestiLibro mostrando el cliente socio, las líneas de libros, el descuento del 10% (activando la columna opcional *Desc.%*) y el importe total.
 
 ---
 
@@ -566,14 +553,3 @@ Consolida el dominio de la herencia y la integración contable con estos tres re
 - [Odoo 18 Developer Documentation - Chapter 15: A Final Word](https://www.odoo.com/documentation/18.0/es/developer/tutorials/server_framework_101/15_final_word.html)
 - [Odoo 18 ORM API Reference: Inheritance and Extension](https://www.odoo.com/documentation/18.0/es/developer/reference/backend/orm.html#inheritance-and-extension)
 - [Odoo 18 Coding Guidelines](https://www.odoo.com/documentation/18.0/es/contributing/development/coding_guidelines.html)
-
----
-
-## 📸 Checklist de Capturas de Pantalla del Bloque 5
-
-| Archivo de Imagen | Resolución / Estado esperado |
-| :--- | :--- |
-| `assets/images/ud05_17_herencia_res_partner_pestana.png` | Ficha de contacto en `res.partner` con la pestaña **GestiLibro**, interruptor de socio activado y Stat Button **Pedidos Librería**. |
-| `assets/images/ud05_18_filtro_socios_contactos.png` | Barra de búsqueda de Contactos desplegada mostrando el filtro heredado **Socios GestiLibro**. |
-| `assets/images/ud05_19_pedido_facturado_chatter.png` | Formulario de `library.order` en estado Facturado con el Smart Button **Ver Factura** y el **Chatter** inferior de Odoo 18. |
-| `assets/images/ud05_20_factura_generada_account_move.png` | Factura de cliente oficial (`account.move`) generada desde GestiLibro mostrando líneas, ISBN, descuento del 10% y total. |
